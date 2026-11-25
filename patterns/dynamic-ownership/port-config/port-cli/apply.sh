@@ -161,7 +161,9 @@ fi
 
 say ""
 say "2. Workflows"
-for f in create_swarm add_user_to_swarm apply_pending_swarm add_swarm_to_service apply_pending_owner log_service_owner_change log_user_team_change; do
+for f in create_swarm add_user_to_swarm apply_pending_swarm add_swarm_to_service apply_pending_owner \
+  remove_user_from_swarm apply_pending_swarm_removal remove_swarm_from_service apply_pending_owner_removal retire_swarm \
+  log_service_owner_change log_user_team_change; do
   upsert_workflow "$DEFS/workflows/${f}.json"
 done
 

@@ -1,0 +1,78 @@
+{
+  "identifier": "remove_swarm_from_service",
+  "title": "Remove swarm from service",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Remove swarm from service",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "service": {
+              "title": "Service",
+              "type": "string",
+              "format": "entity",
+              "blueprint": "__SERVICE_BLUEPRINT__"
+            },
+            "swarm": {
+              "title": "Swarm",
+              "type": "string",
+              "format": "entity",
+              "blueprint": "_team",
+              "dataset": {
+                "combinator": "and",
+                "rules": [
+                  {
+                    "property": "team_kind",
+                    "operator": "=",
+                    "value": "swarm"
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "service",
+            "swarm"
+          ],
+          "order": [
+            "service",
+            "swarm"
+          ]
+        },
+        "published": true,
+        "permissions": {
+          "roles": [
+            "Admin"
+          ],
+          "teams": []
+        }
+      }
+    },
+    {
+      "identifier": "set_pending_removal",
+      "title": "Set pending swarm removal on service",
+      "config": {
+        "type": "UPSERT_ENTITY",
+        "blueprintIdentifier": "__SERVICE_BLUEPRINT__",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.service }}",
+          "properties": {
+            "pending_swarm_removal": "{{ .outputs.trigger.swarm }}"
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "set_pending_removal"
+    }
+  ],
+  "description": "Stages a swarm to remove from a service. apply_pending_owner_removal then takes it out of the owners. The swarm's parent team stays as an owner."
+}

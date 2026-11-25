@@ -16,7 +16,7 @@ The adapter is separate. See [`adapters/github-sync`](../../adapters/github-sync
 | `blueprints/service.additions.json` | What is added to your service blueprint: staging relation, mirror property, Direct ownership |
 | `blueprints/service.minimal.json` | A minimal service blueprint, used only when you ask the script to create one |
 | `blueprints/ownership_change.json` | The audit blueprint |
-| `workflows/` | The seven workflows |
+| `workflows/` | The twelve workflows |
 | `pages/` | The four dashboards, applied only with `--with-pages` |
 
 `apply.sh` **merges** into the built-in `_team` and `_user` blueprints and into your service blueprint. It reads the current definition, adds what the pattern needs, and writes the result back. Existing properties, relations and ownership settings are kept. The `ownership_change` blueprint, the workflows and the pages are upserted.

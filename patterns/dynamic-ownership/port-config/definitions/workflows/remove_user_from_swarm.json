@@ -1,0 +1,78 @@
+{
+  "identifier": "remove_user_from_swarm",
+  "title": "Remove user from swarm",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Remove user from swarm",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "user": {
+              "title": "User",
+              "type": "string",
+              "format": "entity",
+              "blueprint": "_user"
+            },
+            "swarm": {
+              "title": "Swarm",
+              "type": "string",
+              "format": "entity",
+              "blueprint": "_team",
+              "dataset": {
+                "combinator": "and",
+                "rules": [
+                  {
+                    "property": "team_kind",
+                    "operator": "=",
+                    "value": "swarm"
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "user",
+            "swarm"
+          ],
+          "order": [
+            "user",
+            "swarm"
+          ]
+        },
+        "published": true,
+        "permissions": {
+          "roles": [
+            "Admin"
+          ],
+          "teams": []
+        }
+      }
+    },
+    {
+      "identifier": "set_pending_removal",
+      "title": "Set pending swarm removal on user",
+      "config": {
+        "type": "UPSERT_ENTITY",
+        "blueprintIdentifier": "_user",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.user }}",
+          "properties": {
+            "pending_swarm_removal": "{{ .outputs.trigger.swarm }}"
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "set_pending_removal"
+    }
+  ],
+  "description": "Stages a swarm to remove from a user. apply_pending_swarm_removal then takes it out of the user's teams."
+}

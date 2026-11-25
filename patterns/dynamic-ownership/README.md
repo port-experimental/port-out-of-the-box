@@ -15,8 +15,9 @@ The pattern is generic. It works with whatever system a customer uses to manage 
 3. **Link the swarm to a service** with a form. The swarm and its parent team are appended to the service's owners. Existing owners stay.
 4. **The adapter** reads the service's owning teams from Port and makes the matching group in the downstream system contain exactly those people. The example adapter does this for a GitHub team.
 5. **Every change is recorded** as an `ownership_change` entity, shown on an Ownership trail dashboard.
+6. **Changes can be undone** with forms. **Remove user from swarm** takes the swarm out of a user's teams. **Remove swarm from service** takes it out of a service's owners, and its parent team stays. **Retire swarm** marks a swarm retired and sets its end date.
 
-Port workflows can replace a list but cannot append to one, so each change is a form that stages a value, followed by an event workflow that appends it. [docs/design.md](docs/design.md) explains this in detail.
+Port workflows can replace a list but cannot append to or remove from one, so each change to a list is a form that stages a value, followed by an event workflow that applies it. [docs/design.md](docs/design.md) explains this in detail.
 
 ## Requirements
 
@@ -33,12 +34,13 @@ The [guide](GUIDE.md) turns these requirements into a checklist to confirm befor
 These rules are built into the design. Keep them when you change the pattern.
 
 - **A swarm has exactly one parent domain team.** The parent co-owns every service the swarm owns, so a domain team never loses visibility of a service its swarm owns. The adapter fails if a swarm owns a service without its parent as an owner.
-- **Changes append, never overwrite.** Existing owners and existing teams are kept.
+- **Changes add or remove one swarm at a time, and never overwrite.** Existing owners and existing teams are kept. Taking a swarm off a service never removes its parent team, and a removal that would leave a service with no owners does not run.
 - **The adapter changes membership only.** It never creates or deletes downstream groups, and it never edits `CODEOWNERS`. It refuses to run if Port resolves no members, so it cannot empty a group by accident.
 
 ## Shortcomings
 
-- **No removal flows.** The workflows add swarms to users and services. Removing a user from a swarm, retiring a swarm, or taking a swarm off a service is done by editing the entity in Port. The audit workflows record those edits, and the next sync updates the downstream system.
+- **Retiring a swarm does not clean up after it.** **Retire swarm** marks a swarm retired and sets its end date. It does not take the swarm out of users' teams or services' owners, because a Port workflow cannot loop over entities. Run **Remove user from swarm** and **Remove swarm from service** for each one. Until then, the swarm's members keep their access, and the adapter keeps syncing them.
+- **Removals go one swarm at a time.** There is no form that removes several users or services in one run.
 - **The adapter is not scheduled.** It runs on demand. Triggering it from Port when owners change, or on a schedule, is not included.
 - **No approval step.** Anyone who can run the forms can change ownership. Port workflows support approval nodes, so one can be added in front of `add_swarm_to_service`.
 - **The example adapter reads all users and teams in one call each.** Very large catalogs need pagination added to the script.
@@ -47,6 +49,7 @@ These rules are built into the design. Keep them when you change the pattern.
   - The Terraform append template in the `teams` mapping has not been applied to a live organization. See [`port-config/terraform/README.md`](port-config/terraform/README.md).
   - The Port CLI script has only been run in dry-run mode against a test organization.
   - The audit workflows have not been seen firing in a live organization.
+  - The removal workflows (`remove_user_from_swarm`, `apply_pending_swarm_removal`, `remove_swarm_from_service`, `apply_pending_owner_removal`, `retire_swarm`) have been tested only as JQ expressions and schema checks, not run in a live organization.
   - The example adapter has not been re-run against GitHub since its script was parameterized.
   - The pattern adds `user` to the allowed `entity_type` values of `ownership_change`. The test organization only allowed `service` and `team`.
 

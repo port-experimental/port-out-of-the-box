@@ -11,7 +11,7 @@ This is one way to apply the pattern, for customers who use Terraform. The JSON 
 | File | Resources |
 |---|---|
 | `blueprints.tf` | Extends `_team` and `_user` (`port_system_blueprint`), the `size` aggregation on `_team` (`port_aggregation_properties`), the `ownership_change` blueprint, and optionally a minimal service blueprint |
-| `workflows.tf` | The seven workflows (`port_workflow`) |
+| `workflows.tf` | The twelve workflows (`port_workflow`) |
 | `pages.tf` | The four dashboards (`port_page`), read from `../definitions/pages`, only when `create_pages = true` |
 
 The built-in properties of `_team` and `_user` are not managed. Only the properties listed in `blueprints.tf` are added.
@@ -37,7 +37,7 @@ Store state in a remote backend such as Terraform Cloud, as you would for any sh
 
 ## Your service blueprint
 
-The workflows need three things on the blueprint that represents your services. The module creates them only when `create_service_blueprint = true`, because Terraform cannot add to a blueprint that another configuration or the UI owns.
+The workflows need four things on the blueprint that represents your services. The module creates them only when `create_service_blueprint = true`, because Terraform cannot add to a blueprint that another configuration or the UI owns.
 
 If you already have a service blueprint, add these to it yourself:
 
@@ -46,6 +46,15 @@ If you already have a service blueprint, add these to it yourself:
 
 ownership = {
   type = "Direct"
+}
+
+properties = {
+  string_props = {
+    pending_swarm_removal = {
+      title       = "Pending swarm removal"
+      description = "Staging field. remove_swarm_from_service sets it and apply_pending_owner_removal clears it. Should normally be empty."
+    }
+  }
 }
 
 relations = {
@@ -71,6 +80,6 @@ Apply this change before the workflows, because they reference the relation.
 
 ## Notes
 
-- **Append template.** `apply_pending_swarm` and `apply_pending_owner` append to a list. They do it through a template in the entity mapping's `teams` argument, which the provider documents as accepting `{{ }}` expressions. The same logic is defined as plain JSON in [`../definitions/workflows`](../definitions/workflows). This has not yet been applied to a live organization. After your first apply, run the checks in the [guide](../../GUIDE.md#verify) and confirm that a user's and a service's existing teams are kept.
+- **Append template.** `apply_pending_swarm` and `apply_pending_owner` append to a list, and `apply_pending_swarm_removal` and `apply_pending_owner_removal` take one item out of it. They do it through a template in the entity mapping's `teams` argument, which the provider documents as accepting `{{ }}` expressions. The same logic is defined as plain JSON in [`../definitions/workflows`](../definitions/workflows). This has not yet been applied to a live organization. After your first apply, run the checks in the [guide](../../GUIDE.md#verify) and confirm that a user's and a service's existing teams are kept.
 - **Definitions.** The dashboards come from [`../definitions/pages`](../definitions/pages), so copy `definitions/` along with this folder if you lift the module out of this repository. The blueprints and workflows in these `.tf` files express the same objects as [`../definitions`](../definitions). A change to one needs the same change in the other.
 - **Service dependency.** The workflows that touch the service blueprint depend on `port_blueprint.service`. That resource has a count of zero unless `create_service_blueprint` is true, so Terraform does not wait on anything when you bring your own.

@@ -107,16 +107,20 @@
         {
           "type": "table-entities-explorer",
           "displayMode": "widget",
-          "title": "Stuck links",
+          "title": "Stuck service changes",
           "excludedFields": [],
-          "description": "Services where add_swarm_to_service ran but apply_pending_owner did not finish. Should normally be empty.",
-          "emptyStateText": "No stuck links",
+          "description": "Services where add_swarm_to_service or remove_swarm_from_service ran but the matching apply workflow did not finish. A removal that would leave the service with no owners also stays here. Should normally be empty.",
+          "emptyStateText": "No stuck changes",
           "icon": "Table",
           "dataset": {
-            "combinator": "and",
+            "combinator": "or",
             "rules": [
               {
                 "property": "pending_swarm_parent",
+                "operator": "isNotEmpty"
+              },
+              {
+                "property": "pending_swarm_removal",
                 "operator": "isNotEmpty"
               }
             ]
@@ -129,6 +133,7 @@
                   "$title",
                   "pending_swarm",
                   "pending_swarm_parent",
+                  "pending_swarm_removal",
                   "$team",
                   "$updatedAt"
                 ]
@@ -144,17 +149,21 @@
           "id": "stuckAddsUsers01",
           "type": "table-entities-explorer",
           "displayMode": "widget",
-          "title": "Stuck adds",
-          "description": "Users where add_user_to_swarm ran but apply_pending_swarm did not finish. Should normally be empty.",
-          "emptyStateText": "No stuck adds",
+          "title": "Stuck user changes",
+          "description": "Users where add_user_to_swarm or remove_user_from_swarm ran but the matching apply workflow did not finish. Should normally be empty.",
+          "emptyStateText": "No stuck changes",
           "icon": "Table",
           "excludedFields": [],
           "blueprint": "_user",
           "dataset": {
-            "combinator": "and",
+            "combinator": "or",
             "rules": [
               {
                 "property": "pending_swarm",
+                "operator": "isNotEmpty"
+              },
+              {
+                "property": "pending_swarm_removal",
                 "operator": "isNotEmpty"
               }
             ]
@@ -166,6 +175,7 @@
                 "shown": [
                   "$title",
                   "pending_swarm",
+                  "pending_swarm_removal",
                   "$team",
                   "$updatedAt"
                 ]

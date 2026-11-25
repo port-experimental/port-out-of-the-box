@@ -94,6 +94,10 @@ resource "port_system_blueprint" "user" {
         title       = "Pending swarm"
         description = "Staging field. add_user_to_swarm sets it and apply_pending_swarm clears it. Should normally be empty."
       }
+      pending_swarm_removal = {
+        title       = "Pending swarm removal"
+        description = "Staging field. remove_user_from_swarm sets it and apply_pending_swarm_removal clears it. Should normally be empty."
+      }
     }
   }
 }
@@ -117,6 +121,10 @@ resource "port_blueprint" "service" {
       }
       description = {
         title = "Description"
+      }
+      pending_swarm_removal = {
+        title       = "Pending swarm removal"
+        description = "Staging field. remove_swarm_from_service sets it and apply_pending_owner_removal clears it. Should normally be empty."
       }
     }
   }

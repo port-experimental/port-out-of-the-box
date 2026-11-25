@@ -3,6 +3,15 @@
   "ownership": {
     "type": "Direct"
   },
+  "schema": {
+    "properties": {
+      "pending_swarm_removal": {
+        "type": "string",
+        "title": "Pending swarm removal",
+        "description": "Staging field. remove_swarm_from_service sets it and apply_pending_owner_removal clears it. Should normally be empty."
+      }
+    }
+  },
   "relations": {
     "pending_swarm": {
       "title": "Pending swarm",

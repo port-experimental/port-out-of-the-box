@@ -318,7 +318,331 @@ resource "port_workflow" "apply_pending_owner" {
   depends_on = [port_blueprint.service, port_system_blueprint.team]
 }
 
-# 4a. Audit trail: record every change to a service's owning teams.
+# 4a. Form: stage a swarm to remove from a user.
+resource "port_workflow" "remove_user_from_swarm" {
+  identifier                = "remove_user_from_swarm"
+  title                     = "Remove user from swarm"
+  description               = "Stages a swarm to remove from a user. apply_pending_swarm_removal then takes it out of the user's teams."
+  allow_anyone_to_view_runs = true
+
+  node {
+    identifier = "trigger"
+    title      = "Remove user from swarm"
+
+    self_serve_trigger {
+      published = true
+
+      user_inputs {
+        user_properties = {
+          string_props = {
+            user = {
+              title     = "User"
+              format    = "entity"
+              blueprint = "_user"
+              required  = true
+            }
+            swarm = {
+              title     = "Swarm"
+              format    = "entity"
+              blueprint = "_team"
+              required  = true
+              dataset = {
+                combinator = "and"
+                rules = [{
+                  property   = "team_kind"
+                  operator   = "="
+                  value_json = jsonencode("swarm")
+                }]
+              }
+            }
+          }
+        }
+        order_properties = ["user", "swarm"]
+      }
+
+      permissions {
+        roles = local.requestor_permissions.roles
+        teams = local.requestor_permissions.teams
+      }
+    }
+  }
+
+  node {
+    identifier = "set_pending_removal"
+    title      = "Set pending swarm removal on user"
+
+    upsert_entity {
+      blueprint_identifier = "_user"
+      on_failure           = "terminate"
+
+      mapping {
+        identifier = "{{ .outputs.trigger.user }}"
+        properties = jsonencode({
+          pending_swarm_removal = "{{ .outputs.trigger.swarm }}"
+        })
+      }
+    }
+  }
+
+  connections {
+    source_identifier = "trigger"
+    target_identifier = "set_pending_removal"
+  }
+
+  depends_on = [port_system_blueprint.user, port_system_blueprint.team]
+}
+
+# 4b. Event: take the staged swarm out of the user's teams, then clear the staging field.
+resource "port_workflow" "apply_pending_swarm_removal" {
+  identifier                = "apply_pending_swarm_removal"
+  title                     = "Apply pending swarm removal to user"
+  description               = "Removes the staged swarm from the user's teams, keeps their other teams, and clears the staging field."
+  allow_anyone_to_view_runs = true
+
+  node {
+    identifier = "trigger"
+    title      = "User has a pending swarm removal"
+
+    event_trigger {
+      type                 = "ENTITY_UPDATED"
+      blueprint_identifier = "_user"
+      published            = true
+
+      condition {
+        combinator  = "and"
+        expressions = [".diff.after.properties.pending_swarm_removal != null and .diff.after.properties.pending_swarm_removal != \"\""]
+      }
+    }
+  }
+
+  node {
+    identifier = "remove_swarm_from_teams"
+    title      = "Remove swarm from user's teams and clear pending"
+
+    upsert_entity {
+      blueprint_identifier = "_user"
+      on_failure           = "terminate"
+
+      mapping {
+        identifier = "{{ .outputs.trigger.diff.after.identifier }}"
+        teams      = ["{{ ((.outputs.trigger.diff.after.team // []) - [.outputs.trigger.diff.after.properties.pending_swarm_removal]) | unique }}"]
+        properties = jsonencode({
+          pending_swarm_removal = null
+        })
+      }
+    }
+  }
+
+  connections {
+    source_identifier = "trigger"
+    target_identifier = "remove_swarm_from_teams"
+  }
+
+  depends_on = [port_system_blueprint.user]
+}
+
+# 5a. Form: stage a swarm to remove from a service.
+resource "port_workflow" "remove_swarm_from_service" {
+  identifier                = "remove_swarm_from_service"
+  title                     = "Remove swarm from service"
+  description               = "Stages a swarm to remove from a service. apply_pending_owner_removal then takes it out of the owners. The swarm's parent team stays as an owner."
+  allow_anyone_to_view_runs = true
+
+  node {
+    identifier = "trigger"
+    title      = "Remove swarm from service"
+
+    self_serve_trigger {
+      published = true
+
+      user_inputs {
+        user_properties = {
+          string_props = {
+            service = {
+              title     = "Service"
+              format    = "entity"
+              blueprint = local.svc
+              required  = true
+            }
+            swarm = {
+              title     = "Swarm"
+              format    = "entity"
+              blueprint = "_team"
+              required  = true
+              dataset = {
+                combinator = "and"
+                rules = [{
+                  property   = "team_kind"
+                  operator   = "="
+                  value_json = jsonencode("swarm")
+                }]
+              }
+            }
+          }
+        }
+        order_properties = ["service", "swarm"]
+      }
+
+      permissions {
+        roles = local.requestor_permissions.roles
+        teams = local.requestor_permissions.teams
+      }
+    }
+  }
+
+  node {
+    identifier = "set_pending_removal"
+    title      = "Set pending swarm removal on service"
+
+    upsert_entity {
+      blueprint_identifier = local.svc
+      on_failure           = "terminate"
+
+      mapping {
+        identifier = "{{ .outputs.trigger.service }}"
+        properties = jsonencode({
+          pending_swarm_removal = "{{ .outputs.trigger.swarm }}"
+        })
+      }
+    }
+  }
+
+  connections {
+    source_identifier = "trigger"
+    target_identifier = "set_pending_removal"
+  }
+
+  depends_on = [port_blueprint.service, port_system_blueprint.team]
+}
+
+# 5b. Event: take the staged swarm out of the service owners, then clear the staging field.
+# It does not run if the removal would leave the service with no owners.
+resource "port_workflow" "apply_pending_owner_removal" {
+  identifier                = "apply_pending_owner_removal"
+  title                     = "Apply pending swarm removal to service owners"
+  description               = "Removes the staged swarm from the service owners, keeps the other owners including the swarm's parent team, and clears the staging field. It does not run if the removal would leave the service with no owners, so the request stays visible on the Management dashboard."
+  allow_anyone_to_view_runs = true
+
+  node {
+    identifier = "trigger"
+    title      = "Service has a pending swarm removal"
+
+    event_trigger {
+      type                 = "ENTITY_UPDATED"
+      blueprint_identifier = local.svc
+      published            = true
+
+      condition {
+        combinator  = "and"
+        expressions = [".diff.after.properties.pending_swarm_removal != null and .diff.after.properties.pending_swarm_removal != \"\" and ((((.diff.after.team // []) - [.diff.after.properties.pending_swarm_removal]) | length) > 0)"]
+      }
+    }
+  }
+
+  node {
+    identifier = "remove_swarm_from_owners"
+    title      = "Remove swarm from owners and clear pending"
+
+    upsert_entity {
+      blueprint_identifier = local.svc
+      on_failure           = "terminate"
+
+      mapping {
+        identifier = "{{ .outputs.trigger.diff.after.identifier }}"
+        teams      = ["{{ ((.outputs.trigger.diff.after.team // []) - [.outputs.trigger.diff.after.properties.pending_swarm_removal]) | unique }}"]
+        properties = jsonencode({
+          pending_swarm_removal = null
+        })
+      }
+    }
+  }
+
+  connections {
+    source_identifier = "trigger"
+    target_identifier = "remove_swarm_from_owners"
+  }
+
+  depends_on = [port_blueprint.service]
+}
+
+# 6. Form: retire a swarm. It marks the swarm retired and sets its end date. It does not remove
+# the swarm from users or services.
+resource "port_workflow" "retire_swarm" {
+  identifier                = "retire_swarm"
+  title                     = "Retire swarm"
+  description               = "Marks a swarm as retired and sets its end date. It does not remove the swarm from users or services. Use Remove user from swarm and Remove swarm from service for that."
+  allow_anyone_to_view_runs = true
+
+  node {
+    identifier = "trigger"
+    title      = "Retire swarm"
+
+    self_serve_trigger {
+      published = true
+
+      user_inputs {
+        user_properties = {
+          string_props = {
+            swarm = {
+              title     = "Swarm"
+              format    = "entity"
+              blueprint = "_team"
+              required  = true
+              dataset = {
+                combinator = "and"
+                rules = [
+                  {
+                    property   = "team_kind"
+                    operator   = "="
+                    value_json = jsonencode("swarm")
+                  },
+                  {
+                    property   = "status"
+                    operator   = "!="
+                    value_json = jsonencode("retired")
+                  },
+                ]
+              }
+            }
+          }
+        }
+        order_properties = ["swarm"]
+      }
+
+      permissions {
+        roles = local.requestor_permissions.roles
+        teams = local.requestor_permissions.teams
+      }
+    }
+  }
+
+  node {
+    identifier = "mark_retired"
+    title      = "Mark swarm as retired"
+
+    upsert_entity {
+      blueprint_identifier = "_team"
+      on_failure           = "terminate"
+
+      mapping {
+        identifier = "{{ .outputs.trigger.swarm }}"
+        properties = jsonencode({
+          status   = "retired"
+          end_date = "{{ (now | todateiso8601)[0:10] }}"
+        })
+      }
+    }
+  }
+
+  connections {
+    source_identifier = "trigger"
+    target_identifier = "mark_retired"
+  }
+
+  depends_on = [port_system_blueprint.team]
+}
+
+# 7a. Audit trail: record every change to a service's owning teams.
 resource "port_workflow" "log_service_owner_change" {
   identifier                = "log_service_owner_change"
   title                     = "Log service owner change"
@@ -374,7 +698,7 @@ resource "port_workflow" "log_service_owner_change" {
   depends_on = [port_blueprint.service]
 }
 
-# 4b. Audit trail: record every change to a user's teams.
+# 7b. Audit trail: record every change to a user's teams.
 resource "port_workflow" "log_user_team_change" {
   identifier                = "log_user_team_change"
   title                     = "Log user team change"

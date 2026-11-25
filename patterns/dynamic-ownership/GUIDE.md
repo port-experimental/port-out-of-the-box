@@ -116,7 +116,8 @@ The CLI script adds the Direct ownership and the staging relation to your servic
 **Expected:**
 - The `_team` and `_user` blueprints gain the properties listed in [`docs/design.md`](docs/design.md#data-model).
 - The `ownership_change` blueprint exists.
-- Seven workflows exist: `create_swarm`, `add_user_to_swarm`, `apply_pending_swarm`, `add_swarm_to_service`, `apply_pending_owner`, `log_service_owner_change`, `log_user_team_change`.
+- Twelve workflows exist: `create_swarm`, `add_user_to_swarm`, `apply_pending_swarm`, `add_swarm_to_service`, `apply_pending_owner`, `remove_user_from_swarm`, `apply_pending_swarm_removal`, `remove_swarm_from_service`, `apply_pending_owner_removal`, `retire_swarm`, `log_service_owner_change`, `log_user_team_change`.
+- `_user` has the staging fields `pending_swarm` and `pending_swarm_removal`, and your service blueprint has `pending_swarm_removal` as well as the `pending_swarm` relation.
 
 Show the dry-run output before you apply.
 
@@ -182,7 +183,11 @@ Run these in the sandbox organization. A person runs the forms in Port. An agent
 | Create a swarm | Run **Create swarm** with name `Demo`, period `2026Q4`, and an existing team as parent | A `_team` entity appears with `team_kind = swarm` and `parent_team` set |
 | Add a user | Run **Add user to swarm** for a user with a `github_login` | The user's `team` list gains `Demo`, and their existing teams are still there. `pending_swarm` is empty |
 | Link to a service | Run **Add swarm to service** for a service | The service's owners gain the swarm **and** its parent team, existing owners are still there, and `pending_swarm` is empty |
-| Audit | Open the **Ownership trail** page | A row for the service change and a row for the membership change |
+| Remove a user | Run **Remove user from swarm** for the same user and `Demo` | `Demo` is gone from the user's `team` list, their other teams are still there, and `pending_swarm_removal` is empty |
+| Remove from a service | Run **Remove swarm from service** for the same service and `Demo` | `Demo` is gone from the service's owners. The parent team and the other owners are still there, and `pending_swarm_removal` is empty |
+| Last-owner guard | Set a service's owners to a single swarm by hand, then run **Remove swarm from service** | The owners do not change. The service shows on **Stuck service changes** on the Management page. Clear `pending_swarm_removal` by hand afterwards |
+| Retire a swarm | Run **Retire swarm** for `Demo` | `status` is `retired` and `end_date` is today. Members and owners are not changed |
+| Audit | Open the **Ownership trail** page | A row for each service change and each membership change, additions and removals |
 | GitHub dry run | Run the sync with `mode = dry-run` | The diff matches the Port owners |
 | GitHub apply | Run the sync with `mode = apply` | The members of `owners-<repo>` match Port |
 
@@ -194,5 +199,5 @@ Work through these in order, and check each one before you go on.
 
 1. **GitHub.** Remove the workflow and scripts from your repository. Review the members of `owners-<repo>`, because the sync does not put back people it removed. Uninstall the GitHub App if nothing else uses it.
 2. **Port, Terraform.** Run `terraform plan -destroy` first and read it. The module extends the built-in `_team` and `_user` blueprints rather than creating them, so check that the plan does not remove their own properties before you run `terraform destroy`.
-3. **Port, CLI.** The CLI folder has no remove command. Delete the seven workflows, the four pages, and the `ownership_change` blueprint in the Port UI, or through the API. Deleting `ownership_change` deletes its audit records.
+3. **Port, CLI.** The CLI folder has no remove command. Delete the twelve workflows, the four pages, and the `ownership_change` blueprint in the Port UI, or through the API. Deleting `ownership_change` deletes its audit records.
 4. **Port data.** Swarm `_team` entities and their `pending_swarm` values stay in the catalog. Delete them in Port if you do not need them.

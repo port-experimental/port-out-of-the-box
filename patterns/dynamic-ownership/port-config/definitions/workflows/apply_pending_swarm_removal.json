@@ -1,0 +1,50 @@
+{
+  "identifier": "apply_pending_swarm_removal",
+  "title": "Apply pending swarm removal to user",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "User has a pending swarm removal",
+      "config": {
+        "type": "EVENT_TRIGGER",
+        "event": {
+          "type": "ENTITY_UPDATED",
+          "blueprintIdentifier": "_user"
+        },
+        "condition": {
+          "type": "JQ",
+          "expressions": [
+            ".diff.after.properties.pending_swarm_removal != null and .diff.after.properties.pending_swarm_removal != \"\""
+          ],
+          "combinator": "and"
+        },
+        "published": true
+      }
+    },
+    {
+      "identifier": "remove_swarm_from_teams",
+      "title": "Remove swarm from user's teams and clear pending",
+      "config": {
+        "type": "UPSERT_ENTITY",
+        "blueprintIdentifier": "_user",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.diff.after.identifier }}",
+          "team": "{{ ((.outputs.trigger.diff.after.team // []) - [.outputs.trigger.diff.after.properties.pending_swarm_removal]) | unique }}",
+          "properties": {
+            "pending_swarm_removal": null
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "remove_swarm_from_teams"
+    }
+  ],
+  "description": "Removes the staged swarm from the user's teams, keeps their other teams, and clears the staging field."
+}
