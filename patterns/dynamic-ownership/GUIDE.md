@@ -13,20 +13,22 @@ Send this to a coding agent. The agent works from the files in this folder.
 ```
 You are setting up the dynamic ownership pattern in a Port organization.
 
-Start by reading these files in this folder: README.md (what the pattern is, its requirements and limits), GUIDE.md (this guide), and docs/design.md.
+Start by reading these files in this folder: README.md (what the pattern is, its requirements and limits), GUIDE.md (this guide), docs/design.md, and docs/data-model.md.
 
 Then follow the numbered steps in GUIDE.md, in order. Rules:
 
 - Before you start, check each item in "Prerequisites" and report which are met. Stop if one is not met.
 - Ask me for every value in "Inputs" that I have not given you. Do not guess a value.
-- Never ask me to paste a secret into the chat. Tell me to export it as an environment variable (PORT_CLIENT_ID, PORT_CLIENT_SECRET) or to add it as a GitHub secret.
+- Never ask me to paste a secret into the chat. Tell me to export it as an environment variable (PORT_CLIENT_ID, PORT_CLIENT_SECRET) or to add it as a GitHub secret. Never print or store a secret value.
 - Use the sandbox Port organization I name. If the organization looks like production, stop and ask me.
-- Run each dry run first (terraform plan, or ./apply.sh --dry-run), show me the output, and wait for my go-ahead before each apply.
-- Apply the objects in port-config/definitions in one way only (Terraform, the Port CLI script, or the API), never more than one, for the same organization. Terraform is not required.
+- Apply the Port definitions with the Port CLI script only (port-config/port-cli/apply.sh). Do not use Terraform or the API for this run. Terraform cannot add to a service blueprint it does not manage.
+- Run ./apply.sh --dry-run first, show me the output, and wait for my go-ahead before each apply.
 - Do not change existing blueprint properties, relations, or workflows beyond what the steps add. If something conflicts, stop and ask.
-- Do not run the GitHub sync in apply mode unless I say so.
+- If a command or API call fails, or its output is not what the guide expects, stop and report the exact error. Do not retry a write, and do not work around the failure.
+- Do not edit entities by hand. You may run a self-service form in Port only after I approve that specific form and the entity it targets. Before the "Last-owner guard" check, ask me to set up its test data.
+- GitHub (step 4): ask me to create the GitHub App (4.1) and the teams (4.2) in the GitHub UI, and wait. With my approval you may copy the adapter files into a repository on a branch I name, and set the variables and secrets with the `gh` CLI. Ask me before merging to the default branch, which the workflow needs before it can run. Do not run the sync in apply mode unless I say so.
 - Refer to files by their relative path from this folder.
-- At the end, run the checks in "Verify" and report each result as pass or fail.
+- At the end, run the checks in "Verify" and report each result as pass, fail, or not run, with the reason for any that did not run.
 ```
 
 ## Prerequisites
@@ -94,7 +96,7 @@ terraform plan  -var 'service_blueprint_identifier=<your-service-blueprint>'
 terraform apply -var 'service_blueprint_identifier=<your-service-blueprint>'
 ```
 
-If your service blueprint already exists and Terraform does not manage it, first add the relation, the mirror property, and Direct ownership to it. The [Terraform README](port-config/terraform/README.md#your-service-blueprint) has the exact snippet. Then run the plan.
+**Existing service blueprint: do not use Option A.** Terraform cannot add to a blueprint it does not manage. Use Option B instead. The Port CLI script merges the relation, the mirror property and Direct ownership into your blueprint and leaves its other settings alone. Option A is for a new or sandbox organization, where `create_service_blueprint = true` creates the blueprint.
 
 **Option B: Port CLI** (in [`port-config/port-cli`](port-config/port-cli))
 
@@ -176,7 +178,7 @@ This step is specific to GitHub. If your customer manages teams somewhere else, 
 
 ## Verify
 
-Run these in the sandbox organization. A person runs the forms in Port. An agent can check the results through the Port MCP server or the API.
+Run these in the sandbox organization. You run each form in Port, or approve the agent to run it. An agent can check the results through the Port MCP server or the API.
 
 | Check | How | Expected |
 |---|---|---|

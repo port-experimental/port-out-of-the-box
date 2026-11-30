@@ -39,7 +39,7 @@ Store state in a remote backend such as Terraform Cloud, as you would for any sh
 
 The workflows need four things on the blueprint that represents your services. The module creates them only when `create_service_blueprint = true`, because Terraform cannot add to a blueprint that another configuration or the UI owns.
 
-If you already have a service blueprint, add these to it yourself:
+If you already have a service blueprint, use the [Port CLI script](../port-cli) instead. It adds these to your blueprint. Terraform cannot add to a blueprint it does not manage, so do not apply this module with `create_service_blueprint = false` expecting it to add them. If you add them by hand in the Port UI, the snippet below shows what to add:
 
 ```hcl
 # In your existing port_blueprint for services:
