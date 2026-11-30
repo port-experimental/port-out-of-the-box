@@ -31,7 +31,7 @@ Removing a swarm from a service has one extra rule. `apply_pending_owner_removal
 
 ![Data model](data-model.png)
 
-The pattern adds the following to your Port organization. Nothing built in is removed.
+The pattern adds the following to your Port organization. Nothing built in is removed. [data-model.md](data-model.md) describes each field, who writes and reads it, and the rules the data must keep.
 
 | Blueprint | What is added |
 |---|---|
