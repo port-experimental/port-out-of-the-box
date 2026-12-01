@@ -13,6 +13,37 @@ The pattern adds properties and relations to three existing blueprints and creat
 | your service blueprint | The thing that is owned. Its `team` list says which teams own it | Extended |
 | `ownership_change` | One row per change, for the audit trail | Created |
 
+## Everything the pattern adds
+
+Every property, relation and setting the pattern adds, in one table. The sections below describe each blueprint in more detail, including who writes and reads each field.
+
+| Blueprint | Name | Kind | Explanation |
+|---|---|---|---|
+| `_team` | `team_kind` | Property (`swarm` or `long_lived`) | The only thing that makes a team a swarm. Existing teams count as long-lived. The removal and retire forms list only swarms, and the adapter reads it. |
+| `_team` | `status` | Property (`planned`, `active`, `retired`) | Where a swarm is in its life. `create_swarm` sets `planned`, and `retire_swarm` sets `retired` and hides it from the forms. |
+| `_team` | `period` | Property (string) | The quarter or period a swarm covers, for example `2026Q4`. It is free text and is part of the swarm's identifier. |
+| `_team` | `start_date` | Property (string) | When the swarm starts. No workflow sets it, so enter it by hand if you want it. |
+| `_team` | `end_date` | Property (string) | When the swarm ended. `retire_swarm` sets it to today. |
+| `_team` | `parent_team` | Relation to `_team`, one, optional | The domain team a swarm belongs to. Every swarm has exactly one, and long-lived teams leave it empty. This is how the parent ends up co-owning services. |
+| `_team` | `parent_team_name` | Mirror property: `parent_team.$title` | The parent's display name. It is for dashboards only. |
+| `_team` | `size` | Aggregation: count of `_user` whose `team` includes this team | Number of members, shown on dashboards. |
+| `_user` | `github_login` | Property (string) | The identifier the example GitHub adapter uses to manage team membership. Another adapter would read a different identifier. |
+| `_user` | `pending_swarm` | Property (string), staging | The swarm to add. `add_user_to_swarm` sets it and `apply_pending_swarm` clears it. It is empty when nothing is in flight. |
+| `_user` | `pending_swarm_removal` | Property (string), staging | The swarm to remove. `remove_user_from_swarm` sets it and `apply_pending_swarm_removal` clears it. It is empty when nothing is in flight. |
+| Service blueprint | Direct ownership | Blueprint setting | Gives the service Port's built-in `team` field, the list of owning teams. The workflows write that list directly, so Inherited ownership does not work. |
+| Service blueprint | `pending_swarm` | Relation to `_team`, one, optional, staging | The swarm to add as an owner. `add_swarm_to_service` sets it and `apply_pending_owner` clears it. It is a relation, unlike on `_user`, so the next row can follow it to the parent. |
+| Service blueprint | `pending_swarm_parent` | Mirror property: `pending_swarm.parent_team.$identifier` | The parent team's identifier. It is how the event workflow finds the parent to add alongside the swarm, without anyone typing it. |
+| Service blueprint | `pending_swarm_removal` | Property (string), staging | The swarm to remove from the owners. `remove_swarm_from_service` sets it and `apply_pending_owner_removal` clears it. It is empty when nothing is in flight. |
+| `ownership_change` (new) | `entity` | Property (string) | Identifier of the service, team or user that changed. |
+| `ownership_change` (new) | `entity_type` | Property (`service`, `team`, `user`) | Which kind of entity changed. |
+| `ownership_change` (new) | `change_type` | Property (`owning_team`, `membership`, `parent_team`) | What kind of change it was. |
+| `ownership_change` (new) | `before`, `after` | Properties (string) | The value before and after the change. |
+| `ownership_change` (new) | `changed_by`, `changed_at` | Properties (string, date-time) | Who made the change and when. |
+| `ownership_change` (new) | `source` | Property (`ui`, `action`, `workflow`) | How the change was made. |
+| `ownership_change` (new) | `approved_by`, `self_approved`, `reason` | Properties (string, boolean, string) | Approval and justification details. The current workflows do not fill them in, so they are there for an approval step to use. |
+
+The three `pending_*` fields are **staging fields**. They hold a value only between a form and its event workflow. A workflow cannot append to a list or remove from it, so a form stages the swarm, and the event workflow builds the new `team` list and clears the field. A staging field that stays set means an apply step did not finish, and the Management dashboard lists it.
+
 ## The core idea
 
 Two lists carry all of the ownership information. Both are Port's built-in `team` field, not relations.

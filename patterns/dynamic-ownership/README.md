@@ -57,6 +57,6 @@ These rules are built into the design. Keep them when you change the pattern.
 
 - [`GUIDE.md`](GUIDE.md): how to set the pattern up, including a prompt for a coding agent.
 - [`docs/design.md`](docs/design.md): the workflows, dashboards, and why they are built this way.
-- [`docs/data-model.md`](docs/data-model.md): every field the pattern adds, who writes and reads it, and the rules the data must keep.
+- [`docs/data-model.md`](docs/data-model.md): a table of every property and relation the pattern adds, then each field in detail: who writes and reads it, and the rules the data must keep.
 - [`port-config/`](port-config): the Port definitions as JSON in [`definitions/`](port-config/definitions), applied with the [Port CLI](port-config/port-cli) or [Terraform](port-config/terraform).
 - [`adapters/github-sync/`](adapters/github-sync): the example adapter for GitHub.

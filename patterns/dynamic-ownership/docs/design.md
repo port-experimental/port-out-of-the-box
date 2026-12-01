@@ -31,14 +31,7 @@ Removing a swarm from a service has one extra rule. `apply_pending_owner_removal
 
 ![Data model](data-model.png)
 
-The pattern adds the following to your Port organization. Nothing built in is removed. [data-model.md](data-model.md) describes each field, who writes and reads it, and the rules the data must keep.
-
-| Blueprint | What is added |
-|---|---|
-| `_team` (built in) | `team_kind` (`swarm` or `long_lived`), `status`, `period`, `start_date`, `end_date`; relation `parent_team` to `_team`; mirror property `parent_team_name`; aggregation property `size` (count of users in the team) |
-| `_user` (built in) | `github_login`; staging fields `pending_swarm` and `pending_swarm_removal` |
-| your service blueprint | staging relation `pending_swarm` to `_team`; mirror property `pending_swarm_parent`; staging field `pending_swarm_removal`; Direct ownership (the `team` field) |
-| `ownership_change` (new) | `entity`, `entity_type`, `change_type`, `before`, `after`, `changed_by`, `changed_at`, `source`, `approved_by`, `self_approved`, `reason` |
+The pattern extends `_team`, `_user` and your service blueprint, and creates an `ownership_change` blueprint. Nothing built in is removed. [data-model.md](data-model.md#everything-the-pattern-adds) lists every property, relation and setting it adds, and describes each field, who writes and reads it, and the rules the data must keep.
 
 Ownership is Port's built-in `team` field, not a relation: a service's `team` lists its owning teams and a user's `team` lists the teams they belong to.
 

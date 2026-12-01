@@ -82,6 +82,8 @@ Confirm each item under [Prerequisites](#prerequisites).
 
 ## 2. Port: extend the blueprints
 
+This step changes the `_team`, `_user` and service blueprints and creates `ownership_change`. [`docs/data-model.md`](docs/data-model.md#everything-the-pattern-adds) lists every property and relation it adds, so review it before you apply anything to an organization you care about.
+
 The Port objects are defined as JSON in [`port-config/definitions`](port-config/definitions). Apply them in **one** of the ways below. The options are alternatives. Each one creates the same objects, and neither needs the other. Do not apply more than one to the same organization. Run the commands from the repository root.
 
 **Option A: Terraform** (in [`port-config/terraform`](port-config/terraform))
@@ -116,7 +118,7 @@ The CLI script adds the Direct ownership and the staging relation to your servic
 **Option C: neither tool.** Apply the files in [`port-config/definitions`](port-config/definitions) through the Port API, or ask your agent to. Apply the blueprints first, then the workflows, then the pages. The blueprint files for `_team`, `_user`, and your service blueprint are additions to merge into the existing blueprint, not full replacements. [`apply.sh`](port-config/port-cli/apply.sh) shows the merge. This option has not been tested.
 
 **Expected:**
-- The `_team` and `_user` blueprints gain the properties listed in [`docs/design.md`](docs/design.md#data-model).
+- The `_team` and `_user` blueprints gain the properties listed in [`docs/data-model.md`](docs/data-model.md#everything-the-pattern-adds).
 - The `ownership_change` blueprint exists.
 - Twelve workflows exist: `create_swarm`, `add_user_to_swarm`, `apply_pending_swarm`, `add_swarm_to_service`, `apply_pending_owner`, `remove_user_from_swarm`, `apply_pending_swarm_removal`, `remove_swarm_from_service`, `apply_pending_owner_removal`, `retire_swarm`, `log_service_owner_change`, `log_user_team_change`.
 - `_user` has the staging fields `pending_swarm` and `pending_swarm_removal`, and your service blueprint has `pending_swarm_removal` as well as the `pending_swarm` relation.
