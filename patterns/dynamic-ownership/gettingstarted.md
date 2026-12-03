@@ -121,7 +121,7 @@ Then try the reverse on one of them. **Remove user from swarm**, **Remove swarm 
 
 Follow [sample-github-setup.md](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync).
 
-You create a GitHub App with Members set to read and write, install it, and keep the private key. The rest of that section sets the secrets on `ownership-sync` and runs the sync once per service. The dry run for `payments_api` lists who would change on `owners-payments-api`, and the ledger and notifications runs do the same for their teams. Apply only after you have read each list.
+You create a second GitHub App, `ownership-sync-membership`, with Members set to read and write, install it, and keep the private key. It changes team membership. Port starts the sync through its own GitHub integration, which needs no token (3.7). Check that the integration is installed in Port. The rest of that section sets the secrets on `ownership-sync` and runs the sync once per service. The dry run for `payments_api` lists who would change on `owners-payments-api`, and the ledger and notifications runs do the same for their teams. Apply only after you have read each list.
 
 After the three applies, `owners-payments-api` and `owners-payments-ledger` contain Alice and Bob. `owners-payments-notifications` contains Alice and Carol. Alice is on all three because she is on `payments`. Bob and Carol are only on the teams for the services their swarm owns. Removing Bob from Checkout and running the sync again takes him off the API and ledger teams, and Alice stays.
 
@@ -136,7 +136,7 @@ Start by reading these files in this folder: README.md, gettingstarted.md, docs/
 
 Then follow the numbered steps in gettingstarted.md, in order, starting at the step I name. Rules:
 
-- In step 1, "Create the GitHub organization" in sample-github-setup.md is mine. In step 2, creating the Port organization is mine. In step 6, creating the GitHub App is mine. Check that I have done each one, and ask me if I have not.
+- In step 1, "Create the GitHub organization" in sample-github-setup.md is mine. In step 2, creating the Port organization is mine. In step 6, creating the membership GitHub App (`ownership-sync-membership`) is mine. Check that I have done it, and ask me if I have not.
 - Ask me for every value in "Inputs" that I have not given you. Do not guess a value. GitHub values are in adapters/github-sync/sample-github-setup.md.
 - Never ask me to paste a secret into the chat. Tell me to export it as an environment variable (PORT_CLIENT_ID, PORT_CLIENT_SECRET) or to add it as a GitHub secret. Never print or store a secret value.
 - Use the sandbox Port organization I name. If the organization looks like one that is in use, stop and ask me.
@@ -166,6 +166,7 @@ GitHub inputs, including `GH_ORG`, `TARGET_REPOS`, `SYNC_REPO`, `TEST_LOGINS` an
 | Roles and teams that can run the forms | `Admin`, and no teams | `REQUESTOR_TEAMS`, comma separated | Step 3 |
 | Port API URL | `https://api.port.io/v1` | `PORT_API_URL`, with `/v1`. Use `https://api.us.port.io/v1` for a US organization. See step 2 | Step 3 |
 | Port client ID and secret | none | `PORT_CLIENT_ID`, `PORT_CLIENT_SECRET` | Steps 3 and 6 |
+| Port's GitHub integration ID | `github-ocean` in the sandbox | Port's Connectors page. No token needed. See 3.7 in sample-github-setup.md | Step 6 |
 
 ## Other ways to apply it
 

@@ -21,9 +21,10 @@ Use a test organization, not one your team depends on.
 | Sync repository | `ownership-sync` | `SYNC_REPO` |
 | Test users | `alice-port-demo-user bob-port-demo-user carol-port-demo-user` | `TEST_LOGINS` |
 | Permanent member | `alice-port-demo-user` | `PERMANENT_LOGIN`, one of `TEST_LOGINS` |
-| GitHub App client ID | none | Repository variable `OWNERSHIP_APP_CLIENT_ID` |
-| GitHub App installation ID | none | Repository variable `OWNERSHIP_INSTALLATION_ID` |
-| GitHub App private key | none | Repository secret `OWNERSHIP_APP_PRIVATE_KEY` |
+| Membership App client ID (`ownership-sync-membership`) | none | Repository variable `OWNERSHIP_APP_CLIENT_ID` |
+| Membership App installation ID | none | Repository variable `OWNERSHIP_INSTALLATION_ID` |
+| Membership App private key | none | Repository secret `OWNERSHIP_APP_PRIVATE_KEY` |
+| Port's GitHub integration ID | `github-ocean` in the sandbox | Port's Connectors page. Used by the Port workflow. See 3.7 |
 
 `TEST_LOGINS` is a space-separated list of GitHub usernames. Each value is a username, such as `alice-port-demo-user`, not an email address and not a person's name. Leave it empty to skip the invitations.
 
@@ -166,7 +167,11 @@ Continue with the [getting started guide](../../gettingstarted.md#2-make-a-port-
 
 Come back here after [step 4 of the getting started guide](../../gettingstarted.md#4-add-teams-people-and-services) has added the sample users. The getting started walkthrough uses this adapter. The [contract](README.md#the-adapter-contract) is what another system would implement.
 
-**3.1 Create a GitHub App (you).** In your GitHub organization, create a GitHub App with the **Members** organization permission set to **Read and write**. Install it on the organization. Generate a private key. Note the **Client ID** and the **installation ID**, which is the number at the end of the installation URL. This is manual. Creating an App needs the GitHub UI.
+**3.1 Create the membership App (you).** This App changes team membership when the sync runs. Create it from the organization's settings, not your personal settings. Open `https://github.com/organizations/$GH_ORG/settings/apps/new`, or go to the organization's **Settings > Developer settings > GitHub Apps > New GitHub App**. An App created from your personal settings belongs to your account, and "Install App" then offers only your personal account.
+
+Name it `ownership-sync-membership`. Do not reuse the name `port-pattern-dynamic-ownership`, because Port's GitHub integration already uses that App. Under **Organization permissions**, set **Members** to **Read and write**, and leave every other permission at no access. Install it on the organization. Generate a private key. Note the **Client ID** and the **installation ID**, which is the number at the end of the installation URL. This is manual. Creating an App needs the GitHub UI.
+
+This App needs no Actions permission. Port starts the sync through its own GitHub integration, which is covered in 3.7.
 
 **3.2 Check the teams.** Section 2 created `owners-payments-api`, `owners-payments-ledger` and `owners-payments-notifications`, and pointed each `CODEOWNERS` file at its team. Check that the members are the people you expect, and remove anyone else as in step 2.7. For your own repositories, create one team per repository named `owners-<repo>`, with `CODEOWNERS` pointing at it, for example:
 
@@ -176,7 +181,7 @@ Come back here after [step 4 of the getting started guide](../../gettingstarted.
 
 **3.3 Check the sync repository.** Section 2 copied the adapter into `$SYNC_REPO` on its default branch. Check that `.github/workflows/sync-owners.yml` and `scripts/sync-owners.mjs` are there. For your own setup, copy `.github/` and `scripts/` from this folder into the root of a repository you own, and commit them to its default branch. GitHub only lists a `workflow_dispatch` workflow after it is on the default branch.
 
-**3.4 Set the secrets and variables.** In the sync repository, under Settings, add:
+**3.4 Set the secrets and variables.** In the sync repository, under Settings, add the membership App's values. Port's GitHub integration needs nothing here.
 
 | Kind | Name | Value |
 |---|---|---|
@@ -210,6 +215,8 @@ Set `OWNERSHIP_APP_PRIVATE_KEY` from a file, for example `gh secret set OWNERSHI
 
 Set `mode` to `dry-run` for each.
 
+These runs are manual. Once Port starts the sync on owner changes (3.7), the runs are triggered by Port instead, and these checks stay useful for testing.
+
 **Expected:** each job summary lists the members to add, remove, and leave alone. It makes no changes to GitHub. The three diffs can differ, because the services do not have to share owners.
 
 **3.6 Apply.** Only after you have reviewed each dry run, run the same three workflows with `mode = apply`.
@@ -217,6 +224,28 @@ Set `mode` to `dry-run` for each.
 **Expected:** the members of each `owners-<repo>` team match the Port users who own that service and have a `github_login`.
 
 > **Warning:** the first apply can remove people. GitHub adds the creator of a team to it. If you created `owners-<repo>` by hand, or with section 2, your own account is in it, and the sync removes it because it is not an owner in Port. Step 2.7 removes it. Check the dry run first.
+
+**3.7 Let Port start the sync (no token).** In the pattern, Port starts the sync whenever the owners of a service or the teams of a user change. Port does this with its GitHub integration, which is already connected to the sandbox organization. You don't create a token or a Port secret for it.
+
+Port's GitHub integration is a GitHub App, `port-pattern-dynamic-ownership`, that Port created when you connected GitHub in Port. It has Actions write on the organization, which lets it start workflows. It does not change team membership, and the sync does not use it for that.
+
+The Port workflow node that starts the sync is an integration action. It asks the integration to run `sync-owners.yml` in `$SYNC_REPO`. The node sets:
+
+- `integrationProvider`: `github-ocean`
+- `integrationInvocationType`: `dispatch_workflow`
+- `installationId`: the integration's identifier, `github-ocean` in the sandbox
+- `org`: `$GH_ORG`, set explicitly
+- `repo`: `$SYNC_REPO`
+- `workflow`: `sync-owners.yml`
+
+Check the integration first:
+
+1. In Port, open the **Connectors** page (Data sources), and find the GitHub integration. Note its identifier.
+2. Confirm it is installed and that actions processing is on. For an installation hosted by Port, actions processing is on by default.
+
+The workflow node waits for the GitHub run to finish, and it reports success or failure to Port. The trigger workflows are not yet in the pattern's Port definitions. Once they are, test one run before you rely on them: change a team in Port, and check that a `sync-owners.yml` run starts in `$SYNC_REPO`. If Port rejects the request, stop and report the exact error.
+
+**Expected:** the Connectors page lists the GitHub integration as installed. No GitHub token or Port secret is needed for the sync.
 
 ## Clean up
 
