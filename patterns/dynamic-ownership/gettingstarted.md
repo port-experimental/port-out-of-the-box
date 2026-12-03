@@ -93,8 +93,16 @@ Drop `--with-pages` if you want the workflows without the dashboards. Terraform,
 In Port, create:
 
 - Two teams, `platform` and `payments`. Leave them as long-lived teams.
-- One `_user` for each login in `TEST_LOGINS`, with `github_login` set to that GitHub username. Put `alice-port-demo-user` on `payments`. That is why she stays on every owners team: `payments` owns all three services. Leave `bob-port-demo-user` and `carol-port-demo-user` off every team. Step 5 puts them on swarms, and the sync is what adds them to GitHub.
+- One `_user` for each login in `TEST_LOGINS`. Its identifier is an email address, not the GitHub login (see the note below). Set `github_login` to that GitHub username, and set its title to the person's first name. Put `alice-port-demo-user` on `payments`. That is why she stays on every owners team: `payments` owns all three services. Leave `bob-port-demo-user` and `carol-port-demo-user` off every team. Step 5 puts them on swarms, and the sync is what adds them to GitHub.
 - Three services, each owned by `payments`: `payments_api`, `payments_ledger` and `payments_notifications`. These match the three GitHub repositories. The repository name uses a hyphen where the Port identifier uses an underscore.
+
+> **Your org may already have three default entities.** Port adds the Engineering Intelligence data model to organizations on accounts created on or after May 1, 2026. That gives you `default-org` (an organization) and `default-group` and `default-team` (teams). The docs spell them with hyphens. In our test org, the API lists the teams with underscores (`default_group`, `default_team`). This walkthrough doesn't use them, so leave them in place. The guide says you can rename them or add more, and it doesn't cover deleting them. See [Set up the Engineering Intelligence data model](https://docs.port.io/guides/all/setup-engineering-intelligence-data-model/).
+
+> **`_user` identifiers are email addresses.** Port rejects any other identifier with a 422 error (`"email" must be a valid email`). The pattern works on `_user` entities, so each person who joins a swarm needs one. Use an address you control. In this walkthrough, the three test users use plus-addresses on one inbox, such as `you+alice@getport.io`, the same pattern the [GitHub setup](adapters/github-sync/sample-github-setup.md) uses for their GitHub accounts.
+>
+> A `_user` you create through the API gets **Staged** status. It has no invite email and no API access, and it becomes Active after its first SSO login. Setting `status: INVITED` on the entity, or using the invite API, sends an invite and gives **Invited** status. Both work for the pattern. The membership reference doesn't cover seats, so check your plan's seat rules before you add real people. The [user membership reference](https://docs.port.io/platform-administration/users-and-teams/user-membership-reference/) lists the statuses.
+>
+> The `githubUser` entities that the GitHub integration creates are a different blueprint. You can link a `_user` to its `githubUser` through the `git_hub_user` relation, which copies the GitHub login across. The sync doesn't need that link, because it reads `github_login` on the `_user`.
 
 ## 5. Run the forms
 
