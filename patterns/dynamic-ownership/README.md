@@ -27,7 +27,7 @@ Port workflows can replace a list but cannot append to or remove from one, so ea
 - For the example adapter: a GitHub organization, a GitHub App with Members read and write permission, and one team per repository named `owners-<repo>`. The adapter never creates teams.
 - A way to apply the Port definitions: the Port CLI or Terraform. Neither depends on the other, and the Port CLI can create everything on its own. Use one, not both.
 
-The [guide](GUIDE.md) turns these requirements into a checklist to confirm before you start.
+The [getting started guide](gettingstarted.md) walks through these in a sandbox, using the GitHub adapter.
 
 ## Constraints
 
@@ -55,7 +55,7 @@ These rules are built into the design. Keep them when you change the pattern.
 
 ## Where to go next
 
-- [`GUIDE.md`](GUIDE.md): how to set the pattern up, including a prompt for a coding agent.
+- [`gettingstarted.md`](gettingstarted.md): a sandbox walkthrough that uses the GitHub adapter, including a prompt for a coding agent.
 - [`docs/design.md`](docs/design.md): the workflows, dashboards, and why they are built this way.
 - [`docs/data-model.md`](docs/data-model.md): a table of every property and relation the pattern adds, then each field in detail: who writes and reads it, and the rules the data must keep.
 - [`port-config/`](port-config): the Port definitions as JSON in [`definitions/`](port-config/definitions), applied with the [Port CLI](port-config/port-cli) or [Terraform](port-config/terraform).

@@ -1,6 +1,6 @@
 # Dynamic ownership: Terraform
 
-Defines the Port side of the [dynamic ownership pattern](../../README.md) with the [Port Terraform provider](https://registry.terraform.io/providers/port-labs/port-labs/latest/docs). This is a root module: run it directly, or lift the files into your own Terraform. The [guide](../../GUIDE.md#2-port-extend-the-blueprints) has the commands. This file is the reference.
+Defines the Port side of the [dynamic ownership pattern](../../README.md) with the [Port Terraform provider](https://registry.terraform.io/providers/port-labs/port-labs/latest/docs). This is a root module: run it directly, or lift the files into your own Terraform. The [guide](../../gettingstarted.md#3-apply-the-pattern) has the commands. This file is the reference.
 
 The adapter is separate. See [`adapters/github-sync`](../../adapters/github-sync).
 
@@ -80,6 +80,6 @@ Apply this change before the workflows, because they reference the relation.
 
 ## Notes
 
-- **Append template.** `apply_pending_swarm` and `apply_pending_owner` append to a list, and `apply_pending_swarm_removal` and `apply_pending_owner_removal` take one item out of it. They do it through a template in the entity mapping's `teams` argument, which the provider documents as accepting `{{ }}` expressions. The same logic is defined as plain JSON in [`../definitions/workflows`](../definitions/workflows). This has not yet been applied to a live organization. After your first apply, run the checks in the [guide](../../GUIDE.md#verify) and confirm that a user's and a service's existing teams are kept.
+- **Append template.** `apply_pending_swarm` and `apply_pending_owner` append to a list, and `apply_pending_swarm_removal` and `apply_pending_owner_removal` take one item out of it. They do it through a template in the entity mapping's `teams` argument, which the provider documents as accepting `{{ }}` expressions. The same logic is defined as plain JSON in [`../definitions/workflows`](../definitions/workflows). This has not yet been applied to a live organization. After your first apply, run the checks in the [guide](../../gettingstarted.md#checks) and confirm that a user's and a service's existing teams are kept.
 - **Definitions.** The dashboards come from [`../definitions/pages`](../definitions/pages), so copy `definitions/` along with this folder if you lift the module out of this repository. The blueprints and workflows in these `.tf` files express the same objects as [`../definitions`](../definitions). A change to one needs the same change in the other.
 - **Service dependency.** The workflows that touch the service blueprint depend on `port_blueprint.service`. That resource has a count of zero unless `create_service_blueprint` is true, so Terraform does not wait on anything when you bring your own.

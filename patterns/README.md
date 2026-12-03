@@ -29,7 +29,7 @@ Each pattern lives in its own folder under `patterns/`, laid out like this:
 ```
 patterns/<pattern-name>/
 ├── README.md        what the pattern is, why it exists, its requirements and limits
-├── GUIDE.md         how to set the pattern up, with a prompt for a coding agent
+├── gettingstarted.md  a sandbox walkthrough, with a prompt for a coding agent
 ├── docs/            design and reference material: data model, diagrams, decisions
 ├── adapters/        customer-specific: parts outside Port that vary by customer
 └── port-config/     port-specific: what you create in Port
@@ -39,7 +39,7 @@ patterns/<pattern-name>/
 ```
 
 - **`README.md`** is the what and the why. See [Scope](#scope-of-the-readme-and-the-guide).
-- **`GUIDE.md`** is the how. See [The guide](#the-guide).
+- **`gettingstarted.md`** is the getting started. See [The guide](#the-guide).
 - **`docs/`** is reference material: design decisions, the data model, and diagrams. Neither the README nor the guide repeats it.
 - **`adapters/`** (customer-specific) holds the artifacts that connect the pattern to systems outside Port. These depend on the customer's ecosystem. Think of it as an interface with sample implementations. For example, the dynamic ownership pattern's `github-sync/` is one implementation for customers who manage teams and users in Git. A customer who manages teams in ServiceNow or Okta needs a different implementation of the same design.
 - **`port-config/`** (port-specific) holds what a customer creates in Port: blueprints, workflows, and pages.
@@ -54,26 +54,24 @@ The README and the guide have separate jobs. Keep each one to its own job.
   - the concept: the problem the pattern solves and how the design works, at a high level;
   - constraints and requirements: what the design assumes, such as the blueprints, ownership model, or Port features it needs;
   - shortcomings: what the pattern does not do, its known limits, and what has not been verified yet;
-  - links to the guide for setup, and to `docs/` for design detail.
+  - links to the getting started guide, and to `docs/` for design detail.
 
   It does not contain install commands, setup steps, or the agent prompt.
-- **`GUIDE.md` is the how.** It covers setting the pattern up in an organization. It assumes the reader already knows what the pattern is, and links back to the README rather than re-explaining the concept. Its prerequisites turn the README's requirements into a checklist to confirm before starting.
+- **`gettingstarted.md` is the getting started.** It walks through the pattern in a sandbox, with one sample adapter and a small set of sample data, so someone can see it work. A customer's own catalog and teams differ. The walkthrough picks one adapter and stays with it. It links back to the README for what the pattern is.
 
 ### The guide
 
-Every pattern has a `GUIDE.md`, in the style of the [Port guides](https://docs.port.io/guides/all/ai-powered-incident-management/). Someone trying the pattern should be able to hand it to a coding agent and have the agent set the pattern up from the prompt in the guide and the files in the pattern folder. Write it so that a person and an agent can both follow it.
+Every pattern has a `gettingstarted.md`. Someone trying the pattern should be able to follow the steps, or hand the folder to a coding agent. Write it so that a person and an agent can both follow it. The walkthrough picks one sample adapter and uses it from the first step.
 
 A guide has these parts, in this order:
 
-1. **Implement with AI.** A prompt to copy into a coding agent. It tells the agent to read the pattern's `README.md`, `GUIDE.md`, and files; to ask for the inputs it needs instead of guessing; to work in a sandbox organization and run a dry run first; to ask before it changes anything; and to verify the result at the end. It also lists what the agent needs, for example the Port MCP server if the agent should inspect your organization.
-2. **Prerequisites.** Everything that must be true before starting, in three groups:
-   - **Port:** an account, the role needed, credentials, and any blueprints that must already exist. For example, dynamic ownership needs a service blueprint with Direct ownership.
-   - **Customer systems:** the outside systems the adapter talks to, and what must be set up in them. For example, a GitHub organization, a GitHub App, and one `owners-<repo>` team per repository.
-   - **Tools:** what must be installed, such as Terraform or the Port CLI, `jq`, and Node.
-3. **Inputs.** The values the person must provide, with defaults, such as the service blueprint identifier or the GitHub organization. An agent asks for these.
-4. **Steps.** Numbered. Each step names the file or folder it uses, the command to run, and the result to expect. Port steps offer the ways to apply `definitions/`, such as `port-cli/` or `terraform/`, as alternatives. The adapter step offers the sample implementation and says what to build if the customer's ecosystem is different.
-5. **Verify.** Checks with expected results, so a person or an agent can confirm the pattern works.
-6. **Clean up.** How to remove what the guide created.
+1. **A short introduction.** Say that this is a sandbox walkthrough, and point at the README for the concept and its limits.
+2. **Steps.** Numbered, and first. The outside system comes before Port. The shortest path that shows the pattern working, with one way to apply the Port definitions. Each step names what to do and what you should see.
+3. **Ask an agent.** A prompt to copy into a coding agent, below the steps. It tells the agent to read the pattern's files, to ask for inputs instead of guessing, to stay in the sandbox, to run a dry run first, and to ask before it changes anything.
+4. **What you need, and inputs.** The tools, the credentials, and the values the person provides. An agent asks for the inputs.
+5. **Other ways to apply it.** Alternatives to the way the steps use, such as Terraform. Use one of them.
+6. **Checks.** Expected results, so a person or an agent can confirm the try-out worked.
+7. **Remove the sandbox.** How to delete what the walkthrough created.
 
 To keep a guide safe for an agent to follow:
 

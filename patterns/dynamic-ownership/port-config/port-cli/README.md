@@ -1,6 +1,6 @@
 # Dynamic ownership: Port CLI
 
-Applies the Port side of the [dynamic ownership pattern](../../README.md) with the [Port CLI](https://docs.port.io/). One script applies the JSON files in [`../definitions`](../definitions). There is no state to manage, and you can run the script again at any time. The [guide](../../GUIDE.md#2-port-extend-the-blueprints) has the commands. This file is the reference.
+Applies the Port side of the [dynamic ownership pattern](../../README.md) with the [Port CLI](https://docs.port.io/). One script applies the JSON files in [`../definitions`](../definitions). There is no state to manage, and you can run the script again at any time. The [guide](../../gettingstarted.md#3-apply-the-pattern) has the commands. This file is the reference.
 
 You do not need Terraform for this. The CLI creates everything the pattern needs. See [`port-config`](..) for how this folder relates to [`../terraform`](../terraform): use one of the two.
 

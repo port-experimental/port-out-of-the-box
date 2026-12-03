@@ -1,6 +1,6 @@
 # Port configuration
 
-What the [dynamic ownership pattern](../README.md) creates in Port, and the ways to apply it. The [guide](../GUIDE.md#2-port-extend-the-blueprints) has the commands.
+What the [dynamic ownership pattern](../README.md) creates in Port, and the ways to apply it. The [guide](../gettingstarted.md#3-apply-the-pattern) has the commands.
 
 | Folder | What it is |
 |---|---|

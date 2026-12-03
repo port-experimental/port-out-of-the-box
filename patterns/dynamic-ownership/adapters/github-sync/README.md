@@ -23,7 +23,7 @@ Any adapter does the following. The GitHub adapter is one way to do it.
 
 The workflow is a thin wrapper around the script. To run the script from another CI system, set the same environment variables and run `node scripts/sync-owners.mjs`.
 
-Setup steps, including the GitHub App and the secrets, are in the [guide](../../GUIDE.md#4-set-up-the-github-adapter).
+Setup steps, including the test organization, the GitHub App and the secrets, are in [sample-github-setup.md](sample-github-setup.md). The Port half is the [getting started guide](../../gettingstarted.md).
 
 ## Behaviors to know
 

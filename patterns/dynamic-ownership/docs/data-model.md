@@ -1,6 +1,6 @@
 # Dynamic ownership: data model
 
-Reference for the data the pattern adds to a Port organization, and how each field is used. The [design notes](design.md) explain why the workflows are built the way they are. The [guide](../GUIDE.md) explains how to set the pattern up.
+Reference for the data the pattern adds to a Port organization, and how each field is used. The [design notes](design.md) explain why the workflows are built the way they are. The [getting started guide](../gettingstarted.md) walks through the pattern in a sandbox.
 
 ![Data model](data-model.png)
 
