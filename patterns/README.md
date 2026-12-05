@@ -32,19 +32,14 @@ patterns/<pattern-name>/
 ├── GUIDE.md         how to set the pattern up, with a prompt for a coding agent
 ├── docs/            design and reference material: data model, diagrams, decisions
 ├── adapters/        customer-specific: parts outside Port that vary by customer
-└── port-config/     port-specific: what you create in Port
-    ├── definitions/ the Port objects as JSON: blueprints, workflows, pages
-    ├── port-cli/    applies the definitions with the Port CLI
-    └── terraform/   the same objects as Terraform
+└── port-config/     port-specific: what you create in Port, as JSON, and the Port CLI script that applies it
 ```
 
 - **`README.md`** is the what and the why. See [Scope](#scope-of-the-readme-and-the-guide).
 - **`GUIDE.md`** is the how. See [The guide](#the-guide).
 - **`docs/`** is reference material: design decisions, the data model, and diagrams. Neither the README nor the guide repeats it.
 - **`adapters/`** (customer-specific) holds the artifacts that connect the pattern to systems outside Port. These depend on the customer's ecosystem. Think of it as an interface with sample implementations. For example, the dynamic ownership pattern's `github-sync/` is one implementation for customers who manage teams and users in Git. A customer who manages teams in ServiceNow or Okta needs a different implementation of the same design.
-- **`port-config/`** (port-specific) holds what a customer creates in Port: blueprints, workflows, and pages.
-  - `definitions/` holds the Port objects as JSON. These files do not depend on any tool.
-  - `port-cli/` and `terraform/` are two ways to apply them. They are alternatives, and neither needs the other. Customers use one of them. A customer who does not use Terraform uses the Port CLI alone, which can create everything. Both produce the same result.
+- **`port-config/`** (port-specific) holds what a customer creates in Port: blueprints, workflows, and pages, as JSON. The Port CLI script in the same folder applies them. A pattern uses the Port CLI only, and does not include Terraform.
 
 ### Scope of the README and the guide
 
@@ -69,9 +64,9 @@ A guide has these parts, in this order:
 2. **Prerequisites.** Everything that must be true before starting, in three groups:
    - **Port:** an account, the role needed, credentials, and any blueprints that must already exist. For example, dynamic ownership needs a service blueprint with Direct ownership.
    - **Customer systems:** the outside systems the adapter talks to, and what must be set up in them. For example, a GitHub organization, a GitHub App, and one `owners-<repo>` team per repository.
-   - **Tools:** what must be installed, such as Terraform or the Port CLI, `jq`, and Node.
+   - **Tools:** what must be installed, such as the Port CLI, `jq`, and Node.
 3. **Inputs.** The values the person must provide, with defaults, such as the service blueprint identifier or the GitHub organization. An agent asks for these.
-4. **Steps.** Numbered. Each step names the file or folder it uses, the command to run, and the result to expect. Port steps offer the ways to apply `definitions/`, such as `port-cli/` or `terraform/`, as alternatives. The adapter step offers the sample implementation and says what to build if the customer's ecosystem is different.
+4. **Steps.** Numbered. Each step names the file or folder it uses, the command to run, and the result to expect. Port steps apply the definitions in `port-config/` with the Port CLI script. The adapter step offers the sample implementation and says what to build if the customer's ecosystem is different.
 5. **Verify.** Checks with expected results, so a person or an agent can confirm the pattern works.
 6. **Clean up.** How to remove what the guide created.
 
