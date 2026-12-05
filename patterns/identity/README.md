@@ -21,7 +21,7 @@ GitHub team ────┼──▶ _team (Port team) ──▶ Group
 Okta group ─────┘
 ```
 
-The diagram follows the identity model in Dustin's design. The `Group` level is not defined in this pattern yet (see [Shortcomings](#shortcomings)).
+The diagram shows the identity model this pattern follows. The `Group` level is not defined in this pattern yet (see [Shortcomings](#shortcomings)).
 
 Three rules hold the design together:
 
