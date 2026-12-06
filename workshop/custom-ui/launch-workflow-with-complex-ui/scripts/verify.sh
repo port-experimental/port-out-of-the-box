@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Checks your setup, step by step, and tells you what to fix.
 #
-#   ./scripts/verify.sh          check tools, credentials, workflow, widget upload
-#   ./scripts/verify.sh --run    also start the workflow once and wait for it
+#   ./scripts/verify.sh          tools and credentials; the workflow and the widget
+#                                upload are reported but do not fail (use it early)
+#   ./scripts/verify.sh --all    also require the workflow and the widget upload
+#   ./scripts/verify.sh --run    --all, then start the workflow once and wait for it
 #
 # --run starts one real run of the demo workflow in your organization. The
 # workflow has no side effects, but the run appears in your run history.
@@ -14,6 +16,13 @@ source scripts/lib.sh
 WORKFLOW_ID=$(jq -r .identifier port-config/workflow.json)
 PLUGIN_ID="workflow-launcher"
 failures=0
+STRICT=0
+case "${1:-}" in --all|--run) STRICT=1 ;; esac
+
+# Like fail, but only counts when --all or --run was given.
+later() {
+  if [ "$STRICT" -eq 1 ]; then fail "$1" "$2"; else echo "  NOT YET  $1"; echo "        -> $2"; fi
+}
 
 pass() { echo "  PASS  $1"; }
 fail() { echo "  FAIL  $1"; echo "        -> $2"; failures=$((failures + 1)); }
@@ -35,7 +44,7 @@ fi
 echo "3. Workflow"
 if [ -n "$TOKEN" ]; then
   status=$(api GET "/v1/workflows/$WORKFLOW_ID" | head -n1)
-  if [ "$status" = "200" ]; then pass "Workflow '$WORKFLOW_ID' exists"; else fail "Workflow '$WORKFLOW_ID' exists (HTTP $status)" "Create it: ./scripts/apply-workflow.sh (GUIDE.md, step 5)."; fi
+  if [ "$status" = "200" ]; then pass "Workflow '$WORKFLOW_ID' exists"; else later "Workflow '$WORKFLOW_ID' exists (HTTP $status)" "Create it: ./scripts/apply-workflow.sh (GUIDE.md, step 5)."; fi
 else
   echo "  skipped (no token)"
 fi
@@ -43,9 +52,9 @@ fi
 echo "4. Widget upload"
 CLI="widget/node_modules/.bin/port-plugins"
 if [ -x "$CLI" ]; then
-  if "$CLI" get "$PLUGIN_ID" >/dev/null 2>&1; then pass "Plugin '$PLUGIN_ID' is uploaded"; else fail "Plugin '$PLUGIN_ID' is uploaded" "Run 'npm run upload' in widget/ (GUIDE.md, step 6). Make sure step 2 (credentials) is done first."; fi
+  if "$CLI" get "$PLUGIN_ID" >/dev/null 2>&1; then pass "Plugin '$PLUGIN_ID' is uploaded"; else later "Plugin '$PLUGIN_ID' is uploaded" "Run 'npm run upload' in widget/ (GUIDE.md, step 6). Make sure step 2 (credentials) is done first."; fi
 else
-  echo "  skipped (run 'npm ci' in widget/ first)"
+  later "Plugin '$PLUGIN_ID' is uploaded" "Run 'npm ci' in widget/ (step 3), then 'npm run upload' (step 6)."
 fi
 
 if [ "${1:-}" = "--run" ] && [ -n "$TOKEN" ]; then

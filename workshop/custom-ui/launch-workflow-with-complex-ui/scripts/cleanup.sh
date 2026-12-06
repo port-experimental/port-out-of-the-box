@@ -23,11 +23,15 @@ fi
 
 TOKEN=$(get_token)
 
-status=$(api DELETE "/v1/workflows/$WORKFLOW_ID" | head -n1)
+result=$(api DELETE "/v1/workflows/$WORKFLOW_ID")
+status=$(echo "$result" | head -n1)
 case "$status" in
   200 | 204) echo "Deleted workflow '$WORKFLOW_ID'." ;;
   404) echo "Workflow '$WORKFLOW_ID' was not found (already deleted)." ;;
-  *) echo "Could not delete the workflow (HTTP $status)." >&2 ;;
+  *)
+    echo "Could not delete the workflow (HTTP $status)." >&2
+    echo "$result" | tail -n +2 | jq -r '.message // .error // empty' 2>/dev/null >&2 || true
+    ;;
 esac
 
 CLI="widget/node_modules/.bin/port-plugins"

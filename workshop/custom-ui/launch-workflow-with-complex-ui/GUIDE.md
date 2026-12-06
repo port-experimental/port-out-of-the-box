@@ -35,17 +35,17 @@ require it.
 
 ## Prerequisites
 
-Confirm each item before you start.
+What you need before you start.
 
 **Port**
-- [ ] A sandbox organization, and you can sign in as an **admin**.
-- [ ] Your **client ID** and **client secret** (in Port, open the **...** menu, then
+- A sandbox organization where you are an **admin**.
+- Your **client ID** and **client secret** (in Port, open the **...** menu, then
   **Credentials**).
-- [ ] You know your region: EU (`app.port.io`) or US (`app.us.port.io`).
+- Your region: EU (`app.port.io`) or US (`app.us.port.io`).
 
 **Tools**
-- [ ] Node.js 20 or later (`node -v`). A `.nvmrc` is in `widget/`.
-- [ ] Git, `curl` and `jq`.
+- Node.js 20 or later (`node -v`). A `.nvmrc` is in `widget/`.
+- Git, `curl` and `jq`.
 
 ## Inputs
 
@@ -96,7 +96,7 @@ Check what you have so far:
 ```
 
 **You should see:** `PASS` for Node and for "Port accepted the credentials". The
-workflow and upload checks fail for now, which is expected.
+workflow and widget upload show `NOT YET`, because you create them in steps 5 and 6.
 
 ### 3. Run the widget locally
 
@@ -112,11 +112,11 @@ npm run dev
 Open http://localhost:9000. Click **All preprod**, then **Start workflow**. Stop the
 server with Ctrl+C when you are done, and leave `widget/` open for the next steps.
 
-<!-- SCREENSHOT: docs/images/01-widget-local.png -->
-
 **You should see:** a grid of environments and regions. Choosing **Add Cosmos DB** as the
 change greys out the JPE column. After you start a run, a panel shows the steps, and
 after about four seconds the run shows `SUCCESS`.
+
+![The widget running locally: service and change dropdowns, quick selections, and an environment by region grid](docs/images/initial-widget-screen.png)
 
 ### 4. Read the code (10 minutes)
 
@@ -125,7 +125,7 @@ You do not need to change anything. These are the parts that matter.
 | File | What to look for |
 |---|---|
 | [`widget/src/config.ts`](widget/src/config.ts) | `WORKFLOW_ID`: the workflow this widget starts. Also the demo environments, regions and change types, including the region a change does not support. |
-| [`widget/src/api.ts`](widget/src/api.ts) | `startRun` and `getRun`: the two Port API calls. In Port, the base URL and token come from Port; locally, a mock replaces them. |
+| [`widget/src/api.ts`](widget/src/api.ts) | The widget's only link to Port: every call to Port's API is here. `startRun` starts the workflow and returns the run's ID, and `getRun` fetches that run's status. In Port, the base URL and token come from Port; locally, a mock replaces them. |
 | [`widget/src/hooks/usePostMessageData.ts`](widget/src/hooks/usePostMessageData.ts) | How the widget gets the token and API base URL from the SDK, and applies Port's theme. |
 | [`widget/src/hooks/useRunPolling.ts`](widget/src/hooks/useRunPolling.ts) | Polling a run every 2 seconds until it is `COMPLETED`. |
 | [`widget/src/App.tsx`](widget/src/App.tsx) | All hooks run before any early return. Port delivers the token after the first paint, so a hook placed after a "waiting for token" return would change the hook count and blank the widget. |
@@ -145,13 +145,15 @@ cd ..
 **Or in the UI:**
 
 1. In Port, open **Workflows** and click **+ Workflow**.
-2. Fill in the form and confirm.
+2. In the **Create new workflow** form, enter the name `Demo: multi-tenant change` and
+   the identifier `demo_multi_tenant_change`, then confirm. The name is only a label, but
+   the identifier must be exactly this: the widget finds the workflow by it.
 3. Open the JSON editor (the `{...}` button), replace the contents with
    [`port-config/workflow.json`](port-config/workflow.json), and apply the changes.
 
 **You should see:** a workflow named "Demo: multi-tenant change" on the Workflows page.
 
-<!-- SCREENSHOT: docs/images/02-workflow-created.png -->
+![The "Demo: multi-tenant change" workflow card on the Workflows page](docs/images/workshop-widget.png)
 
 ### 6. Build and upload the widget
 
@@ -170,9 +172,10 @@ identifier `workflow-launcher`. It needs the admin credentials from step 2 and u
 npm run plugins:list
 ```
 
-**You should see:** `workflow-launcher` in the list.
+**You should see:** `workflow-launcher` in the list, and also in Port under
+**Settings → Plugins**.
 
-<!-- SCREENSHOT: docs/images/03-plugins-list.png -->
+![The workflow-launcher plugin in Port's Plugins Manager](docs/images/workflow-launcher-plugin.png)
 
 ### 7. Add the widget to a dashboard
 
@@ -182,27 +185,39 @@ npm run plugins:list
 3. Select the **Workflow Launcher** plugin, give the widget a title, and save.
 4. Make the widget row tall enough to show the grid (about 600 px).
 
-<!-- SCREENSHOT: docs/images/04-add-custom-widget.png -->
-
 **You should see:** the widget on the page, showing the service and change dropdowns and
 the grid. If it shows only "Waiting for Port context…", see
 [Troubleshooting](#troubleshooting).
+
+![The Workflow Launcher dashboard page with the custom widget showing the tenant picker](docs/images/workflow-launcher-in-ui.png)
 
 ### 8. Run it
 
 1. In the widget, choose a service and a change, click **All preprod**, and click
    **Start workflow**.
 2. Watch the run panel until it shows `SUCCESS`.
-3. In Port, open **Workflows**, then the **Runs** for "Demo: multi-tenant change", and
-   open the newest run.
 
-<!-- SCREENSHOT: docs/images/05-widget-in-port.png -->
-<!-- SCREENSHOT: docs/images/06-run-complete.png -->
-<!-- SCREENSHOT: docs/images/07-run-in-port.png -->
+![The widget showing the completed run with status SUCCESS and the change request summary](docs/images/completed-run-ui.png)
 
-**You should see:** a run whose summary lists your service, change and every tenant you
-picked. Check who the run shows as having started it. That tells you whose identity the
-widget's token carries in your organization.
+3. In Port, open **Workflows**, click **Runs history**, and open the newest run of
+   "Demo: multi-tenant change".
+4. On the run page, click the **Summarise request** step (1), then **See details** next to
+   **Outputs** (2).
+
+![The workflow run page in Port: the Summarise request step selected and its Outputs link highlighted](docs/images/view-workflow-output.png)
+
+**You should see:** the step's output, which lists your service, change and every tenant
+you picked. This is the example from the screenshots:
+
+```json
+{
+  "summary": "## Change request\n\n- **Service:** claims-scoring\n- **Change:** scale_out\n- **Targets (4):** preprod-CAC, preprod-EUS, preprod-FRC, preprod-JPE\n- **Notes:** "
+}
+```
+
+In the same panel, check **Triggered by**. In our test it showed the user signed in to
+Port, which tells you the widget's token carries that user's identity. Check it in your
+own organization.
 
 ## Verify
 
@@ -212,8 +227,8 @@ From the project folder:
 ./scripts/verify.sh --run
 ```
 
-**Expected:** all checks pass. `--run` starts the workflow once, with no widget involved,
-and waits for it to finish. If a check fails, the script prints what to fix.
+**Expected:** all checks pass. `--run` requires the workflow and the widget upload to
+exist, then starts the workflow once, with no widget involved, and waits for it to finish. If a check fails, the script prints what to fix.
 
 ## Clean up
 

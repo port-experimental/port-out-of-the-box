@@ -42,8 +42,10 @@ get_token() {
 api() {
   local method="$1" path="$2" body="${3:-}"
   local args=(-sS -w '\n%{http_code}' -X "$method" "$PORT_BASE_URL$path"
-    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json')
-  [ -n "$body" ] && args+=(--data @"$body")
+    -H "Authorization: Bearer $TOKEN")
+  # Only declare JSON when there is a body: Port rejects an empty body that is
+  # labelled application/json (for example on DELETE) with HTTP 400.
+  [ -n "$body" ] && args+=(-H 'Content-Type: application/json' --data @"$body")
   local out
   out=$(curl "${args[@]}")
   echo "${out##*$'\n'}"
