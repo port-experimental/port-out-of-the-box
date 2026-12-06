@@ -1,0 +1,45 @@
+{
+  "identifier": "demo_multi_tenant_change",
+  "title": "Demo: multi-tenant change",
+  "icon": "Rocket",
+  "description": "Demo workflow started from a custom widget. Accepts a service, a change type and a list of target tenants (environment x region), then summarises the request. No side effects.",
+  "category": "Demo",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "permissions": { "roles": ["Member"] },
+        "userInputs": {
+          "properties": {
+            "service": { "type": "string", "title": "Service" },
+            "change": {
+              "type": "string",
+              "title": "Change",
+              "enum": ["scale_out", "update_image", "add_cosmos_db", "grant_service_bus_access"]
+            },
+            "targets": { "type": "array", "title": "Target tenants", "items": { "type": "string" } },
+            "notes": { "type": "string", "title": "Notes" }
+          },
+          "required": ["service", "change", "targets"],
+          "order": ["service", "change", "targets", "notes"]
+        }
+      },
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "identifier": "summarise",
+      "title": "Summarise request",
+      "config": {
+        "type": "SUMMARY",
+        "summary": "## Change request\n\n- **Service:** {{ .outputs.trigger.service }}\n- **Change:** {{ .outputs.trigger.change }}\n- **Targets ({{ .outputs.trigger.targets | length }}):** {{ .outputs.trigger.targets | join(\", \") }}\n- **Notes:** {{ .outputs.trigger.notes }}",
+        "onFailure": "continue"
+      },
+      "variables": {},
+      "verbose": false
+    }
+  ],
+  "connections": [{ "sourceIdentifier": "trigger", "targetIdentifier": "summarise" }]
+}

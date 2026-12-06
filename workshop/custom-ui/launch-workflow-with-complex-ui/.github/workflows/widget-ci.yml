@@ -1,0 +1,40 @@
+# Checks that the widget typechecks, builds, and that the committed build
+# (widget/dist/index.html) matches the source.
+#
+# This file lives inside the project folder, so GitHub does not run it. To
+# enable it, copy the project's .github/ directory to the repository root
+# (see the repository README, "Try a project in this repo").
+name: workshop-launch-workflow-widget
+
+on:
+  pull_request:
+    paths:
+      - "workshop/custom-ui/launch-workflow-with-complex-ui/widget/**"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: workshop/custom-ui/launch-workflow-with-complex-ui/widget
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: workshop/custom-ui/launch-workflow-with-complex-ui/widget/.nvmrc
+          cache: npm
+          cache-dependency-path: workshop/custom-ui/launch-workflow-with-complex-ui/widget/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Committed build is up to date
+        run: |
+          git diff --exit-code -- dist/index.html || {
+            echo "::error::widget/dist/index.html is out of date. Run 'npm run build' in widget/ and commit the result."
+            exit 1
+          }
