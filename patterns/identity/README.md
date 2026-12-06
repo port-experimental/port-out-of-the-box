@@ -33,7 +33,7 @@ Three rules hold the design together:
 
 - A Port organization with the `_user` and `_team` blueprints, and an admin role that can edit blueprints and integration mappings.
 - The integration for each tool you link. GitHub is the minimum. Each integration must be installed and syncing.
-- Port's `githubTeam` relation on the Team blueprint, and the `git_hub_user` relation and `git_hub_username` mirror on the User blueprint, so that team and user membership can be read through relations.
+- Port's `githubTeam` relation on the Team blueprint, and the `githubUser` relation and `github_login` mirror on the User blueprint, so that team and user membership can be read through relations. [`port-config/`](port-config) adds these.
 - A matching email for each Port user and tool user you want linked.
 - An agreed team identifier convention, so that each Port team matches one tool team.
 
@@ -41,12 +41,12 @@ Three rules hold the design together:
 
 Other patterns can rely on identity for the following. They should not depend on anything else it does.
 
-- A Port user's identifier is their email. Their GitHub identity is in `git_hub_user`.
+- A Port user's identifier is their email. Their GitHub identity is in `githubUser`.
 - A Port team's identifier is the tool team's slug or name, and it links to that tool team.
 - Membership is read through relations: `githubUser` to `githubTeam`, and `_team` to `githubTeam`.
 - Identity never writes to a team or user that another pattern owns, such as a temporary team, a team's lifecycle fields, or a service's owner.
 
-[`dynamic-ownership`](../dynamic-ownership) builds on this contract.
+The `dynamic-ownership` pattern builds on this contract. It is not on `main` yet.
 
 ## Shortcomings
 
@@ -60,5 +60,6 @@ Other patterns can rely on identity for the following. They should not depend on
 
 ## Documentation
 
-- Setup guide: not written yet.
+- Setup guide: [`GUIDE.md`](GUIDE.md).
+- Blueprint additions and the GitHub mapping: [`port-config/`](port-config).
 - Design notes: none yet.
