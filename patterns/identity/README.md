@@ -1,6 +1,6 @@
 # Identity
 
-Port needs to know who the people and teams are, and how they map to the tools where they actually work. This pattern links those identities. Each person and team in a tool becomes one canonical account in Port, and every tool-specific record relates to it.
+Port needs to know who the people and teams are, and how they map to the tools where they actually work. This pattern links those identities. Port's user and team are the canonical accounts, and each one is linked to its record in a tool, so that anything built on top can follow the link.
 
 ## The problem
 
@@ -8,41 +8,50 @@ Each tool keeps its own copy of people and teams, such as GitHub, Jira, PagerDut
 
 ## How it works
 
-The pattern uses Port's system blueprints as the canonical accounts: `_user` for people and `_team` for teams. Integrations create the tool-specific entities, and mappings relate each one to its canonical account.
+The pattern uses Port's built-in blueprints as the canonical accounts: `_user` for people and `_team` for teams. The GitHub integration creates the tool-side entities, `githubUser` and `githubTeam`. The pattern adds the links between them.
 
-```
-PagerDuty user ─┐
-Jira user ──────┤
-GitHub user ────┼──▶ _user (Port user)
-Okta user ──────┘
+![Identity data model: Port User and Team, linked to GitHub User and GitHub Team](docs/data-model.png)
 
-Jira team ──────┐
-GitHub team ────┼──▶ _team (Port team) ──▶ Group
-Okta group ─────┘
-```
+| Relation | From, to | Set by |
+|---|---|---|
+| `githubUser` | `_user` to `githubUser` (single) | A Port workflow, from the user's `github_login` |
+| `githubTeam` | `_team` to `githubTeam` (single) | The GitHub integration's team mapping |
+| `team` | `githubUser` to `githubTeam` (many) | The GitHub integration |
 
-The diagram shows the identity model this pattern follows. The `Group` level is not defined in this pattern yet (see [Shortcomings](#shortcomings)).
+Four rules hold the design together:
 
-Three rules hold the design together:
+- **A Port user exists first.** Port creates users by invite or SSO, and the identifier is the email address. The pattern links an existing user to GitHub. It does not create users.
+- **People are linked by GitHub login, not email.** Each Port user has a `github_login`, and a workflow sets the `githubUser` relation from it. GitHub's public email is often empty, so it is not used to match.
+- **Teams are linked by slug.** The `_team` identifier is the GitHub team slug, and the integration's team mapping sets the relation. If the identifiers don't match, the mapping creates duplicate teams.
+- **Membership is read, never written.** Who is on a GitHub team is read through `githubUser.team`. Port does not write it. Fields that Port owns, such as a team's lifecycle, parent or owned services, are not written by identity.
 
-- **People are matched by email.** The `_user` identifier is the email address. A tool user whose email matches an existing Port user links to that account. If no account matches, Port creates a disabled account that an administrator must activate.
-- **Teams are matched by name or slug.** The `_team` identifier is the tool's team slug, such as a GitHub team slug or an Okta group name. If the identifiers don't match, the mapping creates duplicate teams.
-- **Identity is inbound only.** Tools are the source of truth for who exists and who is on a tool team. Port reads membership through relations and never writes it. Fields that Port owns, such as a team's lifecycle, parent or owned services, are not written by the identity mappings.
+PagerDuty, Jira and Okta follow the same shape: their users relate to `_user`, and their teams or groups relate to `_team`. Only GitHub is in scope here.
+
+## Linking people reliably
+
+A link between a Port user and a GitHub account is only as reliable as the source of `github_login`. Other patterns use these links to decide who gets access, so a wrong link is an access error. For a production setup:
+
+1. **Use an authoritative source.** Take the login from a system that already ties the GitHub account to the person, such as GitHub Enterprise Managed Users or an identity provider attribute. Avoid free typing.
+2. **Keep it one-to-one.** Before setting the relation, check that no other Port user has the same login, and that the GitHub user is not linked to someone else.
+3. **Prove control for self-entered logins.** If a person enters their own login, they should prove they own it, for example by signing in with GitHub on a self-service page. That page is outside Port.
+4. **Review a bulk load.** List the proposed pairs with the identity provider's name next to the GitHub name, and have a person approve them.
+5. **Detect drift.** A scheduled check should flag a Port user whose login is not a current member of the GitHub organization, and a GitHub user with no Port user.
 
 ## Requirements
 
 - A Port organization with the `_user` and `_team` blueprints, and an admin role that can edit blueprints and integration mappings.
-- The integration for each tool you link. GitHub is the minimum. Each integration must be installed and syncing.
-- Port's `githubTeam` relation on the Team blueprint, and the `githubUser` relation and `github_login` mirror on the User blueprint, so that team and user membership can be read through relations. [`port-config/`](port-config) adds these.
-- A matching email for each Port user and tool user you want linked.
-- An agreed team identifier convention, so that each Port team matches one tool team.
+- The GitHub integration, installed and syncing. It creates the `githubUser` and `githubTeam` blueprints.
+- Port users that already exist, with the email address as identifier.
+- A source for each person's GitHub login. See [Linking people reliably](#linking-people-reliably).
+- A `github_login` property and a `githubUser` relation on `_user`, and a `githubTeam` relation on `_team`. [`port-config/`](port-config) adds these.
+- An agreed team identifier convention, so that each Port team matches one GitHub team.
 
 ## Contract for other patterns
 
 Other patterns can rely on identity for the following. They should not depend on anything else it does.
 
-- A Port user's identifier is their email. Their GitHub identity is in `githubUser`.
-- A Port team's identifier is the tool team's slug or name, and it links to that tool team.
+- A Port user's identifier is their email. Their GitHub account is in `githubUser`. A user with no `githubUser` relation has no GitHub identity link, and other patterns must not act for them on GitHub.
+- A Port team's identifier is the GitHub team's slug, and it links to that team.
 - Membership is read through relations: `githubUser` to `githubTeam`, and `_team` to `githubTeam`.
 - Identity never writes to a team or user that another pattern owns, such as a temporary team, a team's lifecycle fields, or a service's owner.
 
@@ -50,16 +59,18 @@ The `dynamic-ownership` pattern builds on this contract. It is not on `main` yet
 
 ## Shortcomings
 
-- **Membership is not on `_user.team`.** Membership is read through relations, so Port views and permissions that use `_user.team` won't show tool-team membership. I haven't verified whether the GitHub mapping can populate `_user.team`.
-- **Only GitHub is verified.** The pattern org was tested with GitHub. The Okta, Jira and PagerDuty mappings are not tested.
+- **The linking workflow and the checks are not built.** The workflow that sets `githubUser` from `github_login`, and the checks in [Linking people reliably](#linking-people-reliably), do not exist yet.
+- **Membership is not on `_user.team`.** Membership is read through relations, so Port views and permissions that use `_user.team` won't show GitHub team membership. I haven't verified whether the GitHub mapping can populate `_user.team`.
+- **Only GitHub is in scope, and this design is untested.** It has not been run in a live organization. The Okta, Jira and PagerDuty mappings are not covered.
+- **Users must exist first.** A person with no Port user cannot be linked.
 - **Team identifiers need a convention per customer.** A mismatch creates duplicate teams.
-- **Unmatched users need manual activation.** A tool user with no matching email gets a disabled Port account until an administrator activates it.
-- **Derived teams must be excluded.** A team that another pattern creates in a tool must be excluded from the inbound team mapping, or it comes back as a real Port team.
-- **The Group level is undefined.** The diagram shows `Team` related to `Group`, but this pattern doesn't yet say what a Group is or how it is mapped.
-- **Outbound sync is out of scope.** Writing membership back to tools belongs to the patterns that build on this one.
+- **Derived teams must be excluded.** A team that another pattern creates in GitHub must be excluded from the team mapping, or it comes back as a real Port team.
+- **Team types and groups are left out for now.**
+- **Outbound sync is out of scope.** Writing membership back to GitHub belongs to the patterns that build on this one.
 
 ## Documentation
 
 - Setup guide: [`GUIDE.md`](GUIDE.md).
+- Data model diagram: [`docs/data-model.png`](docs/data-model.png). Its editable source is [`docs/data-model.drawio`](docs/data-model.drawio).
 - Blueprint additions and the GitHub mapping: [`port-config/`](port-config).
 - Design notes: none yet.

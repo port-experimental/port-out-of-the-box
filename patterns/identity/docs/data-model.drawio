@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Identity data model" id="identity-data-model">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1420" pageHeight="840" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=20;fontColor=#333333;fontStyle=1;" value="How identity is modeled in Port: users, teams and the tools they come from" vertex="1">
+          <mxGeometry height="30" width="1380" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;fontColor=#333333;" value="Each box is a Port blueprint (a data type). Arrows are relations. Port's User and Team are the canonical accounts. The GitHub entities come from the GitHub integration. Identity links the two." vertex="1">
+          <mxGeometry height="36" width="1380" x="20" y="44" as="geometry" />
+        </mxCell>
+        <mxCell id="ghuser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;GitHub User&lt;/b&gt; (githubUser)&lt;br&gt;&lt;i&gt;From the GitHub integration&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Identifier&lt;/b&gt;&lt;br&gt;login&lt;br&gt;&lt;br&gt;&lt;b&gt;Properties&lt;/b&gt;&lt;br&gt;login, email (often empty)&lt;br&gt;&lt;br&gt;&lt;b&gt;Relation&lt;/b&gt;&lt;br&gt;team → GitHub Team (many)" vertex="1">
+          <mxGeometry height="200" width="320" x="20" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;User&lt;/b&gt; (_user)&lt;br&gt;&lt;i&gt;Built in to Port, extended&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Identifier&lt;/b&gt;&lt;br&gt;email address&lt;br&gt;&lt;br&gt;&lt;b&gt;Properties&lt;/b&gt;&lt;br&gt;github_login: string &lt;i&gt;(added)&lt;/i&gt;&lt;br&gt;status, port_role, port_type (built in)&lt;br&gt;&lt;br&gt;&lt;b&gt;Relation&lt;/b&gt;&lt;br&gt;githubUser → GitHub User (single) &lt;i&gt;(added)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="250" width="380" x="520" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="team" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Team&lt;/b&gt; (_team)&lt;br&gt;&lt;i&gt;Built in to Port, extended&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Identifier&lt;/b&gt;&lt;br&gt;GitHub team slug&lt;br&gt;&lt;br&gt;&lt;b&gt;Relation&lt;/b&gt;&lt;br&gt;githubTeam → GitHub Team (single) &lt;i&gt;(added)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="190" width="380" x="1010" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ghteam" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;GitHub Team&lt;/b&gt; (githubTeam)&lt;br&gt;&lt;i&gt;From the GitHub integration&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Identifier&lt;/b&gt;&lt;br&gt;GitHub team ID&lt;br&gt;&lt;br&gt;&lt;b&gt;Properties&lt;/b&gt;&lt;br&gt;slug, description, link, notification_setting" vertex="1">
+          <mxGeometry height="170" width="380" x="1010" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="others" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#ffffff;strokeColor=#999999;dashed=1;" value="&lt;b&gt;Other tools&lt;/b&gt;&lt;br&gt;PagerDuty, Jira and Okta users relate to User, and Jira teams and Okta groups relate to Team, in the same way. Not verified yet." vertex="1">
+          <mxGeometry height="105" width="380" x="520" y="395" as="geometry" />
+        </mxCell>
+        <mxCell edge="1" id="e_user" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.35;exitDx=0;exitDy=0;entryX=1;entryY=0.35;entryDx=0;entryDy=0;" target="ghuser" value="githubUser (single)&lt;br&gt;set from github_login">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell edge="1" id="e_team" parent="1" source="team" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="ghteam" value="githubTeam (single)">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell edge="1" id="e_member" parent="1" source="ghuser" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="ghteam" value="team (many): who is on each GitHub team">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="180" y="555" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="choices" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;" value="&lt;b&gt;Key modeling choices&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;1. A Port user exists first.&lt;/b&gt; Port creates it by invite or SSO, and its identifier is the email. Identity links an existing user to GitHub. It does not create users.&lt;br&gt;&lt;br&gt;&lt;b&gt;2. People are linked by GitHub login, not email.&lt;/b&gt; The login is stored on the Port user as github_login. A workflow sets the githubUser relation from it. GitHub's public email is often empty, so it is not used to match.&lt;br&gt;&lt;br&gt;&lt;b&gt;3. Teams are linked by slug.&lt;/b&gt; The Port team identifier is the GitHub team slug. The GitHub integration's team mapping sets the githubTeam relation.&lt;br&gt;&lt;br&gt;&lt;b&gt;4. Membership is read, never written.&lt;/b&gt; Who is on a GitHub team is read through githubUser.team. Port does not write it." vertex="1">
+          <mxGeometry height="175" width="960" x="20" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;fontSize=12;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Blue:&lt;/b&gt; built-in Port blueprint, extended by the pattern&lt;br&gt;&lt;b&gt;Gray:&lt;/b&gt; from the GitHub integration&lt;br&gt;&lt;b&gt;Solid arrow:&lt;/b&gt; relation set by the integration&lt;br&gt;&lt;b&gt;Dashed arrow:&lt;/b&gt; relation set by a Port workflow&lt;br&gt;&lt;br&gt;&lt;i&gt;added&lt;/i&gt; = property or relation added by the pattern" vertex="1">
+          <mxGeometry height="135" width="380" x="1010" y="680" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
