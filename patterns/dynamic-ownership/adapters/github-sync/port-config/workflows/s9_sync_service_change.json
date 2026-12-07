@@ -1,0 +1,56 @@
+{
+  "identifier": "s9_sync_service_change",
+  "title": "Sync service owners to GitHub",
+  "icon": "Github",
+  "category": "Dynamic Ownership - External Sync",
+  "description": "GitHub adapter. When a service's owning teams change, in either direction, starts the sync-owners GitHub Actions workflow for that service's owners-<repo> team. The run is marked failed in Port if any membership change fails in GitHub.",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Service owners changed",
+      "config": {
+        "type": "EVENT_TRIGGER",
+        "event": {
+          "type": "ENTITY_UPDATED",
+          "blueprintIdentifier": "__SERVICE_BLUEPRINT__"
+        },
+        "condition": {
+          "type": "JQ",
+          "expressions": [
+            "((.diff.before.team // []) | sort) != ((.diff.after.team // []) | sort)"
+          ],
+          "combinator": "and"
+        },
+        "published": true
+      }
+    },
+    {
+      "identifier": "sync",
+      "title": "Run the GitHub sync for this service",
+      "config": {
+        "type": "INTEGRATION_ACTION",
+        "installationId": "__GITHUB_INTEGRATION_ID__",
+        "integrationProvider": "github-ocean",
+        "integrationInvocationType": "dispatch_workflow",
+        "integrationActionExecutionProperties": {
+          "org": "__GITHUB_ORG__",
+          "repo": "__SYNC_REPO__",
+          "workflow": "sync-owners.yml",
+          "workflowInputs": {
+            "service": "{{ .outputs.trigger.diff.after.identifier }}",
+            "repo": "{{ .outputs.trigger.diff.after.identifier | gsub(\"_\"; \"-\") }}",
+            "mode": "apply"
+          },
+          "reportWorkflowStatus": true
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "sync"
+    }
+  ]
+}

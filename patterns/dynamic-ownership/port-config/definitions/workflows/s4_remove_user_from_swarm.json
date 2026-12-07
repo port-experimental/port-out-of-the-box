@@ -1,0 +1,100 @@
+{
+  "identifier": "s4_remove_user_from_swarm",
+  "title": "4. Remove user from swarm",
+  "icon": "LogOut",
+  "category": "Dynamic Ownership",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "user": {
+              "title": "User",
+              "type": "string",
+              "format": "entity",
+              "blueprint": "_user"
+            },
+            "swarms": {
+              "title": "Swarms",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "format": "entity",
+                "blueprint": "_team",
+                "dataset": {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "property": "team_kind",
+                      "operator": "=",
+                      "value": "swarm"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "user",
+            "swarms"
+          ],
+          "order": [
+            "user",
+            "swarms"
+          ]
+        },
+        "published": true,
+        "permissions": {
+          "roles": [
+            "Admin"
+          ],
+          "teams": []
+        }
+      }
+    },
+    {
+      "identifier": "fetch_user",
+      "title": "Read current user teams",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/blueprints/_user/entities/{{ .outputs.trigger.user | @uri }}",
+        "method": "GET",
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      },
+      "variables": {
+        "current_teams": "{{ (.result.response.data.entity // .result.response.data).team // [] }}"
+      }
+    },
+    {
+      "identifier": "remove_swarms_from_teams",
+      "title": "Remove swarms from user's teams",
+      "config": {
+        "type": "UPSERT_ENTITY",
+        "blueprintIdentifier": "_user",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.user }}",
+          "team": "{{ ((.outputs.fetch_user.current_teams // []) - (.outputs.trigger.swarms // [])) | unique }}"
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "fetch_user"
+    },
+    {
+      "sourceIdentifier": "fetch_user",
+      "targetIdentifier": "remove_swarms_from_teams"
+    }
+  ],
+  "description": "Removes one or more swarms from a user's teams while keeping their other teams."
+}

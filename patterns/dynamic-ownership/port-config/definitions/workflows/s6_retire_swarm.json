@@ -1,0 +1,78 @@
+{
+  "identifier": "s6_retire_swarm",
+  "title": "6. Retire swarm",
+  "icon": "HourGlassExpired",
+  "category": "Dynamic Ownership",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Retire swarm",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "swarm": {
+              "title": "Swarm",
+              "type": "string",
+              "format": "entity",
+              "blueprint": "_team",
+              "dataset": {
+                "combinator": "and",
+                "rules": [
+                  {
+                    "property": "team_kind",
+                    "operator": "=",
+                    "value": "swarm"
+                  },
+                  {
+                    "property": "status",
+                    "operator": "!=",
+                    "value": "retired"
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "swarm"
+          ],
+          "order": [
+            "swarm"
+          ]
+        },
+        "published": true,
+        "permissions": {
+          "roles": [
+            "Admin"
+          ],
+          "teams": []
+        }
+      }
+    },
+    {
+      "identifier": "mark_retired",
+      "title": "Mark swarm as retired",
+      "config": {
+        "type": "UPSERT_ENTITY",
+        "blueprintIdentifier": "_team",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.swarm }}",
+          "properties": {
+            "status": "retired",
+            "end_date": "{{ (now | todateiso8601)[0:10] }}"
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "mark_retired"
+    }
+  ],
+  "description": "Marks a swarm as retired and sets its end date. It does not remove the swarm from users or services. Use Remove user from swarm and Remove swarm from service for that."
+}
