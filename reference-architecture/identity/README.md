@@ -16,8 +16,8 @@ The design uses Port's built-in blueprints as the canonical accounts: `_user` fo
 
 Five rules hold the design together:
 
-- **People are matched by email.** The `_user` identifier is the email address. A tool user whose email matches an existing Port user is linked to that account. If no Port user matches, Port creates a disabled account that an administrator must activate. When a tool has no email for its users, see [When a source system has no email address](#when-a-source-system-has-no-email-address).
-- **A** `_user` **is a Port account.** Port creates accounts by invite or SSO, so a person with no account has no `_user`. A GitHub user who never logs into Port stays a `githubUser` only, and that is enough for anything that works from GitHub.
+- **People are matched by email.** The `_user` identifier is the email address. A tool user whose email matches an existing `_user` is linked to that account. If no `_user` matches, the mapping creates one, and Port adds it as a Staged user: no invite, and no login until the person signs in through SSO. When a tool has no email for its users, see [When a source system has no email address](#when-a-source-system-has-no-email-address).
+- **A `_user` needs an email.** The email is the `_user` identifier, so a person without one can't have a `_user`. A `_user` can exist before its owner logs in. It is Staged when created through the blueprint, Invited when created with `status: INVITED` (which sends an invite), and Active after an SSO login. A GitHub user who never logs into Port can still have a Staged `_user`, if you have their email.
 - **The relation exists, the mapping fills it.** Port's default data model for a new organization already has a relation from `_user` to the GitHub user blueprint (`git_hub_user`), but nothing sets it. Add a resource to the integration's mapping that targets `_user` and sets that relation. Do not add a second relation.
 - **Teams are matched by slug or name.** The `_team` identifier is the tool's team slug or group name, such as a GitHub team slug or an Okta group name. If the identifiers don't match, the mapping creates duplicate teams.
 - **Membership is read, never written.** Who is on a tool team is read through the tool's own relation, from a tool user to its team. Port does not write it. Fields that Port owns, such as a team's lifecycle, parent or owned services, are not written by identity.
@@ -52,7 +52,7 @@ To undo it, delete the two mapping resources and resync, and remove the `githubT
 
 ## When a source system has no email address
 
-Matching on email assumes that the tool gives Port an email for every user. Some tools don't. GitHub is the common example: a user's public email is often empty, so an email match links nobody. This section uses GitHub to show what to do instead. A tool that has a verified email for every user does not need it. Neither does a person who never logs into Port, as described in the rules above.
+Matching on email assumes that the tool gives Port an email for every user. Some tools don't. GitHub is the common example: a user's public email is often empty, so an email match links nobody. This section uses GitHub to show what to do instead. You still need an email for each person, but it can come from another source, such as your identity provider, and it doesn't have to be the GitHub email. A tool that gives a verified email for every user does not need this section.
 
 ![When a source system has no email: linking a Port user to GitHub by login](docs/no-email-github.png)
 
@@ -62,8 +62,11 @@ Matching on email assumes that the tool gives Port an email for every user. Some
 | `githubTeam` | `_team` to `githubTeam` (single) | The GitHub integration's team mapping |
 | `team` | `githubUser` to `githubTeam` (many) | The GitHub integration |
 
-- **A Port user exists first.** Port creates users by invite or SSO, and the identifier is the email address. This path links an existing user to GitHub. It does not create users.
-- **People are linked by login, not email.** Each Port user has a `github_login`, and a step you build, such as a workflow, sets the `git_hub_user` relation from it. This reference does not ship that step.
+Taking the person from no email to a link takes three steps, in this order:
+
+1. **Get an email for the person.** The `_user` identifier is an email, so a person needs one before they can be linked. Take it from an authoritative source, such as your identity provider or HR system. If nobody has an email for the person, they can't be linked, and this design can't include them.
+2. **Create the `_user` as Staged or Invited.** A Staged `_user` has no invite and no login. It suits someone who may never sign in, and they can sign in later through SSO. An Invited `_user` gets an invite email, and suits someone who should sign in now. Neither uses a seat until the person logs in, but each `_user` is still an entity. Whether entities count toward a plan's limit is not confirmed.
+3. **Set `github_login`, and the link follows.** A step you build, such as a workflow, sets `git_hub_user` from the user's `github_login`. This reference does not ship that step. The practices below apply to the login, not the email.
 - **Teams and membership work as in the overview.** The Port team identifier is the GitHub team slug, and membership is read through `githubUser.team`.
 
 ### Linking people reliably
@@ -93,7 +96,7 @@ Patterns that build on this design can rely on the following. They should not de
 - **Only GitHub is in scope, and the mappings have not been applied in a live organization.** Jira, PagerDuty and Okta are in the overview but are not covered or verified.
 - **The** `githubTeam` **relation name on** `_team` **is a working name.** Other tools need their own relation, and the naming is not settled.
 - **There is no link from a tool user back to** `_user`**.** See the section above.
-- **People with no Port account cannot be linked.**
+- **People with no email cannot be linked.** The `_user` identifier is an email, so a person without one has no `_user` to link.
 - **Team identifiers need a convention per customer.** A mismatch creates duplicate teams.
 - **Derived teams must be excluded.** A team that another pattern creates in a tool must be excluded from the team mapping, or it comes back as a real Port team.
 - **The team mapping does not guard against teams with no slug.**
