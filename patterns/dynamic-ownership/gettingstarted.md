@@ -86,7 +86,7 @@ Done.
 
 If the dry run fails with `invalid_credentials`, check the API URL for your region in step 2 first. Then copy the client secret again.
 
-Drop `--with-pages` if you want the workflows without the dashboards. Terraform, and applying the JSON yourself, are under [Other ways to apply it](#other-ways-to-apply-it). Use one of them for a sandbox. The command above is the one this walkthrough uses.
+Drop `--with-pages` if you want the workflows without the dashboards. Applying the JSON yourself is under [Apply without the Port CLI](#apply-without-the-port-cli). The command above is the one this walkthrough uses.
 
 ## 4. Add teams, people and services
 
@@ -153,7 +153,7 @@ Then follow the numbered steps in gettingstarted.md, in order, starting at the s
 
 - The GitHub organization, repositories and test users from step 1. Git and the GitHub CLI.
 - A sandbox Port organization, and a client ID and client secret. Step 2 creates these.
-- The Port CLI and `jq` for step 3. Terraform 1.5 or later is an alternative, under [Other ways to apply it](#other-ways-to-apply-it).
+- The Port CLI and `jq` for step 3.
 
 ## Inputs
 
@@ -168,23 +168,9 @@ GitHub inputs, including `GH_ORG`, `TARGET_REPOS`, `SYNC_REPO`, `TEST_LOGINS` an
 | Port client ID and secret | none | `PORT_CLIENT_ID`, `PORT_CLIENT_SECRET` | Steps 3 and 6 |
 | Port's GitHub integration ID | `github-ocean` in the sandbox | Port's Connectors page. No token needed. See 3.7 in sample-github-setup.md | Step 6 |
 
-## Other ways to apply it
+## Apply without the Port CLI
 
-The walkthrough uses the Port CLI. These do the same thing in a sandbox. Use one of them.
-
-**Terraform** (in [`port-config/terraform`](port-config/terraform)). This fits a new sandbox, where `create_service_blueprint = true` creates the service blueprint. Terraform cannot add these fields to a service blueprint that another configuration already manages. For that, use the Port CLI, which merges them in.
-
-```bash
-cd patterns/dynamic-ownership/port-config/terraform
-export PORT_CLIENT_ID=...
-export PORT_CLIENT_SECRET=...
-
-terraform init
-terraform plan  -var 'service_blueprint_identifier=service' -var 'create_service_blueprint=true' -var 'create_pages=true'
-terraform apply -var 'service_blueprint_identifier=service' -var 'create_service_blueprint=true' -var 'create_pages=true'
-```
-
-**By hand or through the API.** Apply the files in [`port-config/definitions`](port-config/definitions): blueprints first, then workflows, then pages. The blueprint files for `_team`, `_user` and the service blueprint are additions to merge into the existing blueprint. [`apply.sh`](port-config/port-cli/apply.sh) shows the merge. This way has not been tried.
+The walkthrough uses the Port CLI. To apply the pattern another way, apply the files in [`port-config/definitions`](port-config/definitions) through the Port API: blueprints first, then workflows, then pages. The blueprint files for `_team`, `_user` and the service blueprint are additions to merge into the existing blueprint. [`apply.sh`](port-config/port-cli/apply.sh) shows the merge. This way has not been tried.
 
 ## Checks
 
@@ -209,6 +195,5 @@ If an owner or a team disappears after a form runs, stop. Leave the GitHub sync 
 ## Remove the sandbox
 
 1. **GitHub.** Follow [sample-github-setup.md](adapters/github-sync/sample-github-setup.md#clean-up).
-2. **Terraform.** Run `terraform plan -destroy` and read it before `terraform destroy`. The module adds fields to the built-in `_team` and `_user` blueprints, so check that the plan keeps their own properties.
-3. **Port CLI.** The CLI folder has no remove command. Delete the twelve workflows, the four pages, and the `ownership_change` blueprint in Port. Deleting `ownership_change` deletes its audit rows.
-4. **Sample data.** The swarms, the sample users, the three services, and any `pending_swarm` values stay in the catalog. Delete them in Port when you are done with the sandbox.
+2. **Port CLI.** The CLI folder has no remove command. Delete the twelve workflows, the four pages, and the `ownership_change` blueprint in Port. Deleting `ownership_change` deletes its audit rows.
+3. **Sample data.** The swarms, the sample users, the three services, and any `pending_swarm` values stay in the catalog. Delete them in Port when you are done with the sandbox.

@@ -25,7 +25,7 @@ Port workflows can replace a list but cannot append to or remove from one, so ea
 - A **service blueprint** with **Direct ownership**, which gives it the `team` field. The pattern is written against a blueprint called `service`, but any name works. Inherited ownership does not work, because the workflows write the `team` list directly.
 - Port **users and teams** in the catalog. Each person who joins a swarm needs a `_user` entity, because the forms and the swarm workflows write to `_user` team membership. The `_user` identifier must be an email address, and Port rejects any other value. Users normally arrive through SSO, or are invited. A `_user` created through the API gets Staged status, with no invite email and no API access. An invite gives Invited status and sends an email. Either works for the pattern. The example adapter reads `github_login` on the `_user` entity, and it doesn't need the `githubUser` entity that the GitHub integration creates. See the [user membership reference](https://docs.port.io/platform-administration/users-and-teams/user-membership-reference/).
 - For the example adapter: a GitHub organization, a GitHub App with Members read and write permission (separate from Port's GitHub integration), and one team per repository named `owners-<repo>`. The adapter never creates teams. For Port to start the sync when owners change, the Port organization needs its GitHub integration installed, with actions processing on. No token is needed.
-- A way to apply the Port definitions: the Port CLI or Terraform. Neither depends on the other, and the Port CLI can create everything on its own. Use one, not both.
+- The [Port CLI](https://docs.port.io/) and `jq`, to apply the Port definitions. The CLI can create everything the pattern needs.
 
 The [getting started guide](gettingstarted.md) walks through these in a sandbox, using the GitHub adapter.
 
@@ -46,7 +46,6 @@ These rules are built into the design. Keep them when you change the pattern.
 - **The example adapter reads all users and teams in one call each.** Very large catalogs need pagination added to the script.
 - **Dashboards are optional.** They are created through the API, so test them in a sandbox organization first.
 - **Not yet verified end to end:**
-  - The Terraform append template in the `teams` mapping has not been applied to a live organization. See [`port-config/terraform/README.md`](port-config/terraform/README.md).
   - The Port CLI script has only been run in dry-run mode against a test organization.
   - The audit workflows have not been seen firing in a live organization.
   - The removal workflows (`remove_user_from_swarm`, `apply_pending_swarm_removal`, `remove_swarm_from_service`, `apply_pending_owner_removal`, `retire_swarm`) have been tested only as JQ expressions and schema checks, not run in a live organization.
@@ -58,5 +57,5 @@ These rules are built into the design. Keep them when you change the pattern.
 - [`gettingstarted.md`](gettingstarted.md): a sandbox walkthrough that uses the GitHub adapter, including a prompt for a coding agent.
 - [`docs/design.md`](docs/design.md): the workflows, dashboards, and why they are built this way.
 - [`docs/data-model.md`](docs/data-model.md): a table of every property and relation the pattern adds, then each field in detail: who writes and reads it, and the rules the data must keep.
-- [`port-config/`](port-config): the Port definitions as JSON in [`definitions/`](port-config/definitions), applied with the [Port CLI](port-config/port-cli) or [Terraform](port-config/terraform).
+- [`port-config/`](port-config): the Port definitions as JSON in [`definitions/`](port-config/definitions), applied with the [Port CLI](port-config/port-cli).
 - [`adapters/github-sync/`](adapters/github-sync): the example adapter for GitHub.

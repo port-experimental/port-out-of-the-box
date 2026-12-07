@@ -2,7 +2,7 @@
 
 Applies the Port side of the [dynamic ownership pattern](../../README.md) with the [Port CLI](https://docs.port.io/). One script applies the JSON files in [`../definitions`](../definitions). There is no state to manage, and you can run the script again at any time. The [guide](../../gettingstarted.md#3-apply-the-pattern) has the commands. This file is the reference.
 
-You do not need Terraform for this. The CLI creates everything the pattern needs. See [`port-config`](..) for how this folder relates to [`../terraform`](../terraform): use one of the two.
+The CLI creates everything the pattern needs.
 
 The adapter is separate. See [`adapters/github-sync`](../../adapters/github-sync).
 
@@ -42,4 +42,3 @@ The adapter is separate. See [`adapters/github-sync`](../../adapters/github-sync
 - **Order matters.** Blueprints are applied before workflows, and workflows before pages, because each refers to the one before.
 - **Pages are optional.** Port validates each page definition when it is written. Apply the pages in a sandbox organization before production.
 - **Placeholders.** The JSON files use `__SERVICE_BLUEPRINT__` for the service blueprint identifier. The script replaces it. If you apply the files some other way, replace it yourself.
-- **Terraform equivalent.** [`../terraform`](../terraform) defines the same resources for customers who use Terraform. Use one of the two. The dashboards are shared, and the blueprints and workflows are kept in step by hand.
