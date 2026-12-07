@@ -18,6 +18,7 @@ You will need a Port account with [client credentials](https://docs.port.io/buil
 - [`reference-architecture/port-resource-promotion/port-cli`](reference-architecture/port-resource-promotion/port-cli) — **start here if you are new.** Promote your Port configuration through Integration, Staging, and Production using a GitOps pipeline: review a diff on every pull request, deploy on merge, and roll out on release. Needs nothing beyond Port credentials.
 - [`reference-architecture/port-resource-promotion/terraform`](reference-architecture/port-resource-promotion/terraform) — Promote Port configuration as Terraform through the same Integration → Staging → Production ladder: plan on pull request, apply on merge, and roll out on release. Also needs Terraform Cloud for state.
 - [`reference-architecture/integration/azure-tf`](reference-architecture/integration/azure-tf) — Deploy Port's Azure integration on Azure Container Apps with Event Grid for real-time catalog updates across one or more subscriptions (Terraform). Also needs an Azure subscription and Terraform Cloud (or another state backend).
+- [`reference-architecture/identity`](reference-architecture/identity) — Link the people and teams in your tools, such as GitHub, to Port's built-in `_user` and `_team` blueprints. A design reference with examples and diagrams, not a deployable project. Only GitHub is covered, and it has not been verified in a live organization.
 
 ## Toolchain
 
