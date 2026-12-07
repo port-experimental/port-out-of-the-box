@@ -47,7 +47,7 @@ Port's GitHub integration keeps repositories and teams on its own blueprints. Th
 From the repository root, with the [Port CLI](https://docs.port.io/) and `jq` installed:
 
 ```bash
-cd patterns/dynamic-ownership/port-config/port-cli
+cd patterns/dynamic-ownership/port-config
 export SERVICE_BLUEPRINT=service
 export CREATE_SERVICE_BLUEPRINT=true
 
@@ -140,7 +140,7 @@ Then follow the numbered steps in gettingstarted.md, in order, starting at the s
 - Ask me for every value in "Inputs" that I have not given you. Do not guess a value. GitHub values are in adapters/github-sync/sample-github-setup.md.
 - Never ask me to paste a secret into the chat. Tell me to export it as an environment variable (PORT_CLIENT_ID, PORT_CLIENT_SECRET) or to add it as a GitHub secret. Never print or store a secret value.
 - Use the sandbox Port organization I name. If the organization looks like one that is in use, stop and ask me.
-- Apply the Port definitions with the Port CLI script only (port-config/port-cli/apply.sh).
+- Apply the Port definitions with the Port CLI script only (port-config/apply.sh).
 - Run ./apply.sh --dry-run --with-pages first, show me the output, and wait for my go-ahead before you apply.
 - If a command or API call fails, or its output is not what the guide expects, stop and report the exact error. Do not retry a write, and do not work around the failure.
 - Create only the sample entities in step 4: the two teams, the three users, and the three services. Run a self-service form only after I approve that form and the entity it targets. Before the "Last-owner guard" check, ask me to set up its test data.
@@ -170,7 +170,7 @@ GitHub inputs, including `GH_ORG`, `TARGET_REPOS`, `SYNC_REPO`, `TEST_LOGINS` an
 
 ## Apply without the Port CLI
 
-The walkthrough uses the Port CLI. To apply the pattern another way, apply the files in [`port-config/definitions`](port-config/definitions) through the Port API: blueprints first, then workflows, then pages. The blueprint files for `_team`, `_user` and the service blueprint are additions to merge into the existing blueprint. [`apply.sh`](port-config/port-cli/apply.sh) shows the merge. This way has not been tried.
+The walkthrough uses the Port CLI. To apply the pattern another way, apply the files in [`port-config/definitions`](port-config/definitions) through the Port API: blueprints first, then workflows, then pages. The blueprint files for `_team`, `_user` and the service blueprint are additions to merge into the existing blueprint. [`apply.sh`](port-config/apply.sh) shows the merge. This way has not been tried.
 
 ## Checks
 

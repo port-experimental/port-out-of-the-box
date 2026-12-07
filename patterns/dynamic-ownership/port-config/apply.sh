@@ -21,8 +21,8 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# The Port objects are JSON files in the definitions folder next to this one.
-DEFS="$(cd "$DIR/../definitions" && pwd)"
+# The Port objects are JSON files in the definitions folder inside this one.
+DEFS="$(cd "$DIR/definitions" && pwd)"
 
 DRY_RUN=false
 WITH_PAGES=false

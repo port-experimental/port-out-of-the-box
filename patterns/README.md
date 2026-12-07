@@ -34,8 +34,8 @@ patterns/<pattern-name>/
 ├── adapters/        customer-specific: parts outside Port that vary by customer
 └── port-config/     port-specific: what you create in Port
     ├── definitions/ the Port objects as JSON: blueprints, workflows, pages
-    ├── port-cli/    applies the definitions with the Port CLI
-    └── terraform/   the same objects as Terraform
+    ├── apply.sh     applies the definitions with the Port CLI
+    └── README.md    what the folder holds, and how to apply it
 ```
 
 - **`README.md`** is the what and the why. See [Scope](#scope-of-the-readme-and-the-guide).
@@ -44,7 +44,7 @@ patterns/<pattern-name>/
 - **`adapters/`** (customer-specific) holds the artifacts that connect the pattern to systems outside Port. These depend on the customer's ecosystem. Think of it as an interface with sample implementations. For example, the dynamic ownership pattern's `github-sync/` is one implementation for customers who manage teams and users in Git. A customer who manages teams in ServiceNow or Okta needs a different implementation of the same design.
 - **`port-config/`** (port-specific) holds what a customer creates in Port: blueprints, workflows, and pages.
   - `definitions/` holds the Port objects as JSON. These files do not depend on any tool.
-  - `port-cli/` and `terraform/` are two ways to apply them. They are alternatives, and neither needs the other. Customers use one of them. A customer who does not use Terraform uses the Port CLI alone, which can create everything. Both produce the same result.
+  - `apply.sh` applies them with the Port CLI, which can create everything a pattern needs. A pattern uses the Port CLI only, and does not include Terraform.
 
 ### Scope of the README and the guide
 
@@ -69,7 +69,7 @@ A guide has these parts, in this order:
 2. **Steps.** Numbered, and first. The outside system comes before Port. The shortest path that shows the pattern working, with one way to apply the Port definitions. Each step names what to do and what you should see.
 3. **Ask an agent.** A prompt to copy into a coding agent, below the steps. It tells the agent to read the pattern's files, to ask for inputs instead of guessing, to stay in the sandbox, to run a dry run first, and to ask before it changes anything.
 4. **What you need, and inputs.** The tools, the credentials, and the values the person provides. An agent asks for the inputs.
-5. **Other ways to apply it.** Alternatives to the way the steps use, such as Terraform. Use one of them.
+5. **Apply without the Port CLI.** Another way to apply the definitions, such as through the Port API, for a team that does not use the Port CLI.
 6. **Checks.** Expected results, so a person or an agent can confirm the try-out worked.
 7. **Remove the sandbox.** How to delete what the walkthrough created.
 
