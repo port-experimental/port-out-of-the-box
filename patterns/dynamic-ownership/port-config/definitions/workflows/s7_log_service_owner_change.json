@@ -1,6 +1,8 @@
 {
-  "identifier": "log_service_owner_change",
+  "identifier": "s7_log_service_owner_change",
   "title": "Log service owner change",
+  "icon": "AuditLog",
+  "category": "Dynamic Ownership Trail",
   "description": "Writes an ownership_change record whenever a service's owning teams change.",
   "allowAnyoneToViewRuns": true,
   "nodes": [

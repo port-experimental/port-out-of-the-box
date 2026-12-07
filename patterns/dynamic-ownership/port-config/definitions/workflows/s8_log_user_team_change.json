@@ -1,6 +1,8 @@
 {
-  "identifier": "log_user_team_change",
+  "identifier": "s8_log_user_team_change",
   "title": "Log user team change",
+  "icon": "Checklist",
+  "category": "Dynamic Ownership Trail",
   "description": "Writes an ownership_change record whenever a user's teams change.",
   "allowAnyoneToViewRuns": true,
   "nodes": [

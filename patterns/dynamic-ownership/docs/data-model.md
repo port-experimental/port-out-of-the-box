@@ -20,11 +20,11 @@ Every property, relation and setting the pattern adds, in one table. The section
 | Blueprint | Name | Kind | Explanation |
 |---|---|---|---|
 | `_team` | `team_kind` | Property (`swarm` or `long_lived`) | The only thing that makes a team a swarm. Existing teams count as long-lived. Every swarm picker in the add, remove and retire forms filters on `team_kind = swarm`, and the adapter reads it. |
-| `_team` | `status` | Property (`planned`, `active`, `retired`) | Where a swarm is in its life. `create_swarm` sets `planned`, and `retire_swarm` sets `retired` and hides it from the add and retire forms. |
+| `_team` | `status` | Property (`planned`, `active`, `retired`) | Where a swarm is in its life. `s1_create_swarm` sets `planned`, and `s6_retire_swarm` sets `retired` and hides it from the add and retire forms. |
 | `_team` | `period` | Property (string) | The quarter or period a swarm covers, for example `2026Q4`. It is free text and is part of the swarm's identifier. |
 | `_team` | `start_date` | Property (string) | When the swarm starts. No workflow sets it, so enter it by hand if you want it. |
-| `_team` | `end_date` | Property (string) | When the swarm ended. `retire_swarm` sets it to today. |
-| `_team` | `parent_team` | Relation to `_team`, one, optional | The domain team a swarm belongs to. Every swarm has exactly one, and long-lived teams leave it empty. `add_swarm_to_service` reads it to add the parent alongside the swarm. |
+| `_team` | `end_date` | Property (string) | When the swarm ended. `s6_retire_swarm` sets it to today. |
+| `_team` | `parent_team` | Relation to `_team`, one, optional | The domain team a swarm belongs to. Every swarm has exactly one, and long-lived teams leave it empty. `s3_add_swarm_to_service` reads it to add the parent alongside the swarm. |
 | `_team` | `parent_team_name` | Mirror property: `parent_team.$title` | The parent's display name. It is for dashboards only. |
 | `_team` | `size` | Aggregation: count of `_user` whose `team` includes this team | Number of members, shown on dashboards. |
 | `_user` | `github_login` | Property (string) | The identifier the example GitHub adapter uses to manage team membership. Another adapter would read a different identifier. |
@@ -54,23 +54,23 @@ A swarm is a `_team` entity with `team_kind = swarm`. A domain team is a `_team`
 
 | Property | Type | Written by | Read by | Notes |
 |---|---|---|---|---|
-| `team_kind` | `swarm` or `long_lived`, default `long_lived` | `create_swarm` sets `swarm` | Swarm pickers in `add_user_to_swarm`, `remove_user_from_swarm`, `add_swarm_to_service`, `remove_swarm_from_service` and `retire_swarm`. The adapter. Org Structure page | The only property that makes a team a swarm |
-| `status` | `planned`, `active`, `retired`, default `active` | `create_swarm` sets `planned`. `retire_swarm` sets `retired` | `add_user_to_swarm`, `add_swarm_to_service` and `retire_swarm` hide retired swarms | See [Fields no workflow sets](#fields-no-workflow-sets) |
-| `period` | string, for example `2026Q4` | `create_swarm` | Org Structure page | Free text. Nothing checks the format |
+| `team_kind` | `swarm` or `long_lived`, default `long_lived` | `s1_create_swarm` sets `swarm` | Swarm pickers in `s2_add_user_to_swarm`, `s4_remove_user_from_swarm`, `s3_add_swarm_to_service`, `s5_remove_swarm_from_service` and `s6_retire_swarm`. The adapter. Org Structure page | The only property that makes a team a swarm |
+| `status` | `planned`, `active`, `retired`, default `active` | `s1_create_swarm` sets `planned`. `s6_retire_swarm` sets `retired` | `s2_add_user_to_swarm`, `s3_add_swarm_to_service` and `s6_retire_swarm` hide retired swarms | See [Fields no workflow sets](#fields-no-workflow-sets) |
+| `period` | string, for example `2026Q4` | `s1_create_swarm` | Org Structure page | Free text. Nothing checks the format |
 | `start_date` | string | Nobody | Org Structure page | Set it by hand if you want it |
-| `end_date` | string, `YYYY-MM-DD` | `retire_swarm` sets it to today | Org Structure page | |
-| `parent_team` | relation to `_team`, single, optional | `create_swarm` | `add_swarm_to_service`. The adapter | A swarm has exactly one. Long-lived teams leave it empty |
+| `end_date` | string, `YYYY-MM-DD` | `s6_retire_swarm` sets it to today | Org Structure page | |
+| `parent_team` | relation to `_team`, single, optional | `s1_create_swarm` | `s3_add_swarm_to_service`. The adapter | A swarm has exactly one. Long-lived teams leave it empty |
 | `parent_team_name` | mirror of `parent_team.$title` | Calculated | Dashboards | For display |
 | `size` | aggregation: count of `_user` entities whose `team` list contains this team | Calculated | Dashboards | Counts members, not services |
 
-`create_swarm` builds the swarm's identifier and title from its inputs:
+`s1_create_swarm` builds the swarm's identifier and title from its inputs:
 
 - Identifier: `swarm-<name>-<period>`, lower case, with each run of characters other than letters and digits turned into a single `-`. For example, `Payments Q4 push` and `2026Q4` give `swarm-payments-q4-push-2026q4`.
 - Title: `<name> swarm <period>`.
 
 Because the identifier comes from the name and period, running **Create swarm** again with the same name and period updates the existing swarm instead of creating a second one. It resets `status` to `planned` and the parent team to the one you chose.
 
-`create_swarm` also sets the built-in `type` property to `team`.
+`s1_create_swarm` also sets the built-in `type` property to `team`.
 
 ## `_user`
 
@@ -90,7 +90,7 @@ The blueprint can have any identifier. The pattern needs only Direct ownership o
 
 ## `ownership_change`
 
-One entity per change, with no relations. Two workflows write it: `log_service_owner_change` when a service's `team` list changes, and `log_user_team_change` when a user's `team` list changes. Each uses the workflow run identifier as the entity identifier, so one run writes one row.
+One entity per change, with no relations. Two workflows write it: `s7_log_service_owner_change` when a service's `team` list changes, and `s8_log_user_team_change` when a user's `team` list changes. Each uses the workflow run identifier as the entity identifier, so one run writes one row.
 
 | Property | Type | What the logging workflows put in it |
 |---|---|---|
@@ -122,9 +122,9 @@ This follows one swarm through the model. The example is a swarm `swarm-demo-202
 ## Rules the data must keep
 
 1. **A swarm has one parent.** The `parent_team` relation holds a single team. **Create swarm** sets it, and running it again with the same name and period replaces it. Nothing adds a second parent.
-2. **A parent co-owns what its swarm owns.** `add_swarm_to_service` adds each swarm and its parent together, and `remove_swarm_from_service` takes out only the swarms. The adapter fails if a service lists a swarm without that swarm's parent.
+2. **A parent co-owns what its swarm owns.** `s3_add_swarm_to_service` adds each swarm and its parent together, and `s5_remove_swarm_from_service` takes out only the swarms. The adapter fails if a service lists a swarm without that swarm's parent.
 3. **Lists are appended to or reduced by the selected swarms, never blindly replaced.** Existing owners and existing teams stay.
-4. **A service never loses its last owner through a removal.** `remove_swarm_from_service` checks the remaining owners before writing and refuses to update if none would remain.
+4. **A service never loses its last owner through a removal.** `s5_remove_swarm_from_service` checks the remaining owners before writing and refuses to update if none would remain.
 
 Rule 2 depends on the workflows, not on Port. Editing a service's owners by hand, or in an integration mapping, can break it, and the adapter will refuse to sync until it is fixed.
 
@@ -132,7 +132,7 @@ Rule 2 depends on the workflows, not on Port. Editing a service's owners by hand
 
 These exist in the model but nothing in the pattern writes them. They are not defects, but a demo should not rely on them.
 
-- `_team.status = active`. `create_swarm` sets `planned`, and no workflow moves a swarm to `active`. Set it by hand, or add a workflow. Only `retired` is ever set by a workflow. Nothing reads `status` to grant or remove access.
+- `_team.status = active`. `s1_create_swarm` sets `planned`, and no workflow moves a swarm to `active`. Set it by hand, or add a workflow. Only `retired` is ever set by a workflow. Nothing reads `status` to grant or remove access.
 - `_team.start_date`.
 - `ownership_change.entity_type = team` and `change_type = parent_team`. No workflow logs a change to a team or to its parent.
 - `ownership_change.approved_by`, `self_approved` and `reason`, and any `source` other than `workflow`.

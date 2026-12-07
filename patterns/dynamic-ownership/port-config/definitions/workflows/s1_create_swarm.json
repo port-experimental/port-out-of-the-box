@@ -1,6 +1,8 @@
 {
-  "identifier": "create_swarm",
-  "title": "Create swarm",
+  "identifier": "s1_create_swarm",
+  "title": "1. Create swarm",
+  "icon": "Team",
+  "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,
   "nodes": [
     {

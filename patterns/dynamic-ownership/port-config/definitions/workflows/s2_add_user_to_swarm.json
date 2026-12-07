@@ -1,6 +1,8 @@
 {
-  "identifier": "remove_user_from_swarm",
-  "title": "Remove user from swarm",
+  "identifier": "s2_add_user_to_swarm",
+  "title": "2. Add user to swarm",
+  "icon": "AddUser",
+  "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,
   "nodes": [
     {
@@ -31,6 +33,11 @@
                       "property": "team_kind",
                       "operator": "=",
                       "value": "swarm"
+                    },
+                    {
+                      "property": "status",
+                      "operator": "!=",
+                      "value": "retired"
                     }
                   ]
                 }
@@ -70,14 +77,14 @@
       }
     },
     {
-      "identifier": "remove_swarms_from_teams",
-      "title": "Remove swarms from user's teams",
+      "identifier": "add_swarms_to_teams",
+      "title": "Append swarms to user's teams",
       "config": {
         "type": "UPSERT_ENTITY",
         "blueprintIdentifier": "_user",
         "mapping": {
           "identifier": "{{ .outputs.trigger.user }}",
-          "team": "{{ ((.outputs.fetch_user.current_teams // []) - (.outputs.trigger.swarms // [])) | unique }}"
+          "team": "{{ ((.outputs.fetch_user.current_teams // []) + (.outputs.trigger.swarms // [])) | unique }}"
         },
         "onFailure": "terminate",
         "timeoutMinutes": 60
@@ -91,8 +98,8 @@
     },
     {
       "sourceIdentifier": "fetch_user",
-      "targetIdentifier": "remove_swarms_from_teams"
+      "targetIdentifier": "add_swarms_to_teams"
     }
   ],
-  "description": "Removes one or more swarms from a user's teams while keeping their other teams."
+  "description": "Adds one or more swarms to a user's teams while keeping their existing teams."
 }

@@ -1,6 +1,8 @@
 {
-  "identifier": "add_swarm_to_service",
-  "title": "Add swarm to service",
+  "identifier": "s5_remove_swarm_from_service",
+  "title": "5. Remove swarm from service",
+  "icon": "PlugOff",
+  "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,
   "nodes": [
     {
@@ -31,11 +33,6 @@
                       "property": "team_kind",
                       "operator": "=",
                       "value": "swarm"
-                    },
-                    {
-                      "property": "status",
-                      "operator": "!=",
-                      "value": "retired"
                     }
                   ]
                 }
@@ -71,47 +68,43 @@
         "timeoutMinutes": 60
       },
       "variables": {
-        "current_teams": "{{ (.result.response.data.entity // .result.response.data).team // [] }}"
+        "remaining_teams": "{{ ((.result.response.data.entity // .result.response.data).team // []) - (.outputs.trigger.swarms // []) | unique }}"
       }
     },
     {
-      "identifier": "fetch_swarms",
-      "title": "Read parent teams of selected swarms",
+      "identifier": "check_remaining_owners",
+      "title": "Ensure at least one owner remains",
       "config": {
-        "type": "WEBHOOK",
-        "url": "{{ .port.apiUrl }}/v1/blueprints/_team/entities/search",
-        "method": "POST",
-        "body": {
-          "query": {
-            "combinator": "and",
-            "rules": [
-              {
-                "property": "$identifier",
-                "operator": "in",
-                "value": "{{ .outputs.trigger.swarms }}"
-              }
-            ]
+        "type": "CONDITION",
+        "outlets": [
+          {
+            "identifier": "has_owners",
+            "title": "At least one owner remains",
+            "expression": "(.outputs.fetch_service.remaining_teams | length) > 0"
           }
-        },
-        "onFailure": "terminate",
-        "timeoutMinutes": 60
-      },
-      "variables": {
-        "parent_teams": "{{ [(.result.response.data.entities // [])[] | (.relations.parent_team | if type == \"object\" then .identifier else . end) | select(. != null and . != \"\")] | unique }}"
+        ]
       }
     },
     {
-      "identifier": "add_swarms_and_parents_to_owners",
-      "title": "Append swarms and parent teams to service owners",
+      "identifier": "remove_swarms_from_owners",
+      "title": "Remove swarms from service owners",
       "config": {
         "type": "UPSERT_ENTITY",
         "blueprintIdentifier": "__SERVICE_BLUEPRINT__",
         "mapping": {
           "identifier": "{{ .outputs.trigger.service }}",
-          "team": "{{ ((.outputs.fetch_service.current_teams // []) + (.outputs.trigger.swarms // []) + (.outputs.fetch_swarms.parent_teams // [])) | map(select(. != null and . != \"\")) | unique }}"
+          "team": "{{ .outputs.fetch_service.remaining_teams }}"
         },
         "onFailure": "terminate",
         "timeoutMinutes": 60
+      }
+    },
+    {
+      "identifier": "refuse_last_owner_removal",
+      "title": "Refused: cannot leave service with no owners",
+      "config": {
+        "type": "SUMMARY",
+        "summary": "Refused to remove {{ (.outputs.trigger.swarms // []) | join(\", \") }} from **{{ .outputs.trigger.service }}** because doing so would leave the service with no owning teams. Add another owner first, then retry."
       }
     }
   ],
@@ -122,12 +115,18 @@
     },
     {
       "sourceIdentifier": "fetch_service",
-      "targetIdentifier": "fetch_swarms"
+      "targetIdentifier": "check_remaining_owners"
     },
     {
-      "sourceIdentifier": "fetch_swarms",
-      "targetIdentifier": "add_swarms_and_parents_to_owners"
+      "sourceIdentifier": "check_remaining_owners",
+      "targetIdentifier": "remove_swarms_from_owners",
+      "sourceOutletIdentifier": "has_owners"
+    },
+    {
+      "sourceIdentifier": "check_remaining_owners",
+      "targetIdentifier": "refuse_last_owner_removal",
+      "fallback": true
     }
   ],
-  "description": "Adds one or more swarms, and each swarm's parent team, to a service's owners while keeping existing owners."
+  "description": "Removes one or more swarms from a service's owners while keeping other owners (including each swarm's parent team). Refuses to update if no owner would remain."
 }

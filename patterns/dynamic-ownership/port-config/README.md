@@ -17,7 +17,7 @@ What the [dynamic ownership pattern](../README.md) creates in Port, and how to a
 | `blueprints/service.additions.json` | Ensures Direct ownership on your service blueprint |
 | `blueprints/service.minimal.json` | A minimal service blueprint, used only when you ask the script to create one |
 | `blueprints/ownership_change.json` | The audit blueprint |
-| `workflows/` | The eight workflows |
+| `workflows/` | The eight workflows. The six forms are in the category "Dynamic Ownership", numbered 1 to 6 in the order you use them. The two audit workflows are in "Dynamic Ownership Trail" |
 | `pages/` | The four dashboards, applied only with `--with-pages` |
 
 `apply.sh` **merges** into the built-in `_team` and `_user` blueprints and into your service blueprint. It reads the current definition, adds what the pattern needs, and writes the result back. Existing properties, relations and ownership settings are kept. The `ownership_change` blueprint, the workflows and the pages are upserted.
@@ -41,6 +41,7 @@ What the [dynamic ownership pattern](../README.md) creates in Port, and how to a
 ## Notes
 
 - **Order matters.** Blueprints are applied before workflows, and workflows before pages, because each refers to the one before.
+- **Workflow order and icons.** Port has no ordering field for workflows, and its API lists them alphabetically by identifier. So each identifier starts with its position (`s1_create_swarm`, `s2_add_user_to_swarm`, and so on), and each form's title starts with the same number (`1. Create swarm`, `2. Add user to swarm`). The audit workflows have no number in their title. Each workflow has its own icon. The six forms share the category "Dynamic Ownership", and the two audit workflows share "Dynamic Ownership Trail". Port limits a category to 40 characters. The icons come from [Port's built-in icon list](https://docs.port.io/context-lake/data-model/setup-blueprint/overview/#full-icon-list).
 - **Pages are optional.** Port validates each page definition when it is written. Apply the pages in a sandbox organization before production.
 - **Placeholders.** The JSON files use `__SERVICE_BLUEPRINT__` for the service blueprint identifier. The script replaces it. If you apply the files some other way, replace it yourself.
 - **Apply without the CLI.** The files in `definitions/` can be applied through the Port API. The guide covers this under [Apply without the Port CLI](../gettingstarted.md#apply-without-the-port-cli).

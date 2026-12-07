@@ -71,8 +71,8 @@ Dry run: nothing will be changed
   would update blueprint service: ensure Direct ownership
 
 2. Workflows
-  would create workflow create_swarm
-  would create workflow add_user_to_swarm
+  would create workflow s1_create_swarm
+  would create workflow s2_add_user_to_swarm
   ...                                      (eight workflow lines in total)
 
 3. Pages
@@ -106,7 +106,7 @@ In Port, create:
 
 ## 5. Run the forms
 
-In Port, run these and watch the entities. Two swarms share the three services: Checkout owns the API and the ledger, and Alerts owns notifications.
+In Port, run these and watch the entities. The forms are in the category "Dynamic Ownership", numbered in the order you use them (`1. Create swarm`, `2. Add user to swarm`, and so on). The audit workflows are in "Dynamic Ownership Trail". Two swarms share the three services: Checkout owns the API and the ledger, and Alerts owns notifications.
 
 1. **Create swarm.** Name `Checkout`, period `2026Q4`, parent `platform`.
 2. **Add user to swarm.** Add `bob-port-demo-user` to Checkout. His teams gain the swarm. Alice stays on `payments` and is not added to the swarm.

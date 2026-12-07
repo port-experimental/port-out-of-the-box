@@ -21,7 +21,7 @@ Port's `UPSERT_ENTITY` replaces an entity's `team` list — it does not have a b
 Instead, each self-service form workflow performs the whole read-modify-write in a single run:
 
 1. An HTTP (`WEBHOOK`) node reads the target entity from Port's API (`GET {{ .port.apiUrl }}/v1/blueprints/<blueprint>/entities/<id>`), which Port authenticates automatically.
-2. For `add_swarm_to_service`, a second HTTP call searches `_team` for all selected swarms (`POST {{ .port.apiUrl }}/v1/blueprints/_team/entities/search`) so it can pull every swarm's `parent_team` in one request.
+2. For `s3_add_swarm_to_service`, a second HTTP call searches `_team` for all selected swarms (`POST {{ .port.apiUrl }}/v1/blueprints/_team/entities/search`) so it can pull every swarm's `parent_team` in one request.
 3. An `UPSERT_ENTITY` node computes the updated `team` array in JQ — merging in `(current_teams + swarms)` or subtracting `(current_teams - swarms)` — and writes it back. Because JQ operates on arrays, every add/remove form accepts **one or more swarms** in a single submission, filtered to `team_kind = swarm` (and `status != retired` on the add forms).
 
 Removing swarms from a service has one extra guard. After reading the service's current owners, a `CONDITION` node checks whether `(current_teams - swarms)` still has at least one team. If it does not, the workflow skips the upsert and writes a run summary explaining why the removal was refused. Because each swarm's parent team is long-lived and excluded from the `Swarms` picker, removing swarms never strips a parent team.
@@ -42,14 +42,14 @@ The `github_login` property is used by the sample GitHub adapter. An adapter for
 
 | Workflow | Kind | Purpose |
 |---|---|---|
-| `create_swarm` | Self-service form | Creates a swarm `_team` with a parent team |
-| `add_user_to_swarm` | Self-service form | Reads the user's current teams and appends one or more non-retired swarms |
-| `add_swarm_to_service` | Self-service form | Reads the service's owners and the selected swarms, then appends the swarms and their parent teams |
-| `remove_user_from_swarm` | Self-service form | Reads the user's current teams and removes one or more swarms |
-| `remove_swarm_from_service` | Self-service form | Reads the service's owners and removes one or more swarms, keeping parent teams and other owners; refuses if no owner would remain |
-| `retire_swarm` | Self-service form | Sets a swarm's `status` to `retired` and its `end_date` to today. Only active or planned swarms are offered |
-| `log_service_owner_change` | Event (on service update) | Writes an `ownership_change` record when a service's owners change |
-| `log_user_team_change` | Event (on `_user` update) | Writes an `ownership_change` record when a user's teams change |
+| `s1_create_swarm` | Self-service form | Creates a swarm `_team` with a parent team |
+| `s2_add_user_to_swarm` | Self-service form | Reads the user's current teams and appends one or more non-retired swarms |
+| `s3_add_swarm_to_service` | Self-service form | Reads the service's owners and the selected swarms, then appends the swarms and their parent teams |
+| `s4_remove_user_from_swarm` | Self-service form | Reads the user's current teams and removes one or more swarms |
+| `s5_remove_swarm_from_service` | Self-service form | Reads the service's owners and removes one or more swarms, keeping parent teams and other owners; refuses if no owner would remain |
+| `s6_retire_swarm` | Self-service form | Sets a swarm's `status` to `retired` and its `end_date` to today. Only active or planned swarms are offered |
+| `s7_log_service_owner_change` | Event (on service update) | Writes an `ownership_change` record when a service's owners change |
+| `s8_log_user_team_change` | Event (on `_user` update) | Writes an `ownership_change` record when a user's teams change |
 
 ## Dashboards (optional)
 

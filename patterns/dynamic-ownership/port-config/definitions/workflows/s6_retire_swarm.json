@@ -1,6 +1,8 @@
 {
-  "identifier": "retire_swarm",
-  "title": "Retire swarm",
+  "identifier": "s6_retire_swarm",
+  "title": "6. Retire swarm",
+  "icon": "HourGlassExpired",
+  "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,
   "nodes": [
     {
