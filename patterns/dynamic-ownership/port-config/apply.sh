@@ -80,7 +80,13 @@ merge_blueprint() {
       | if ($a.ownership != null and .ownership == null) then .ownership = $a.ownership else . end
     ' <<<"$current")"
   if $DRY_RUN; then
-    say "  would update blueprint ${id}: add $(jq -r '[((.schema // {}).properties // {} | keys[]), (.relations // {} | keys[]), (.mirrorProperties // {} | keys[]), (.aggregationProperties // {} | keys[])] | join(", ")' <(render "$additions"))"
+    local added
+    added="$(jq -r '[((.schema // {}).properties // {} | keys[]), (.relations // {} | keys[]), (.mirrorProperties // {} | keys[]), (.aggregationProperties // {} | keys[])] | join(", ")' <(render "$additions"))"
+    if [ -n "$added" ]; then
+      say "  would update blueprint ${id}: add ${added}"
+    else
+      say "  would update blueprint ${id}: ensure Direct ownership"
+    fi
   else
     api "/blueprints/${id}" -X PUT --data "$body" >/dev/null
     say "  updated blueprint ${id}"
@@ -161,8 +167,8 @@ fi
 
 say ""
 say "2. Workflows"
-for f in create_swarm add_user_to_swarm apply_pending_swarm add_swarm_to_service apply_pending_owner \
-  remove_user_from_swarm apply_pending_swarm_removal remove_swarm_from_service apply_pending_owner_removal retire_swarm \
+for f in create_swarm add_user_to_swarm add_swarm_to_service \
+  remove_user_from_swarm remove_swarm_from_service retire_swarm \
   log_service_owner_change log_user_team_change; do
   upsert_workflow "$DEFS/workflows/${f}.json"
 done

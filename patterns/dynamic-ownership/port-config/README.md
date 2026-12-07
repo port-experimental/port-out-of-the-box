@@ -14,10 +14,10 @@ What the [dynamic ownership pattern](../README.md) creates in Port, and how to a
 | Path in `definitions/` | Contents |
 |---|---|
 | `blueprints/team.json`, `user.json` | Properties, relation, mirror and aggregation added to the built-in `_team` and `_user` blueprints |
-| `blueprints/service.additions.json` | What is added to your service blueprint: staging relation, mirror property, Direct ownership |
+| `blueprints/service.additions.json` | Ensures Direct ownership on your service blueprint |
 | `blueprints/service.minimal.json` | A minimal service blueprint, used only when you ask the script to create one |
 | `blueprints/ownership_change.json` | The audit blueprint |
-| `workflows/` | The twelve workflows |
+| `workflows/` | The eight workflows |
 | `pages/` | The four dashboards, applied only with `--with-pages` |
 
 `apply.sh` **merges** into the built-in `_team` and `_user` blueprints and into your service blueprint. It reads the current definition, adds what the pattern needs, and writes the result back. Existing properties, relations and ownership settings are kept. The `ownership_change` blueprint, the workflows and the pages are upserted.

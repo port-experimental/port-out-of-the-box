@@ -20,19 +20,6 @@
               "size": 6
             }
           ]
-        },
-        {
-          "height": 400,
-          "columns": [
-            {
-              "id": "stuckAddsUsers01",
-              "size": 6
-            },
-            {
-              "id": "6mB6rLL8pZdrt4YV",
-              "size": 6
-            }
-          ]
         }
       ],
       "widgets": [
@@ -103,87 +90,6 @@
           "entitiesQueryMode": "optimized",
           "entitiesQueryMaxResults": 1000,
           "id": "a5zxiqgOipPfVGWw"
-        },
-        {
-          "type": "table-entities-explorer",
-          "displayMode": "widget",
-          "title": "Stuck service changes",
-          "excludedFields": [],
-          "description": "Services where add_swarm_to_service or remove_swarm_from_service ran but the matching apply workflow did not finish. A removal that would leave the service with no owners also stays here. Should normally be empty.",
-          "emptyStateText": "No stuck changes",
-          "icon": "Table",
-          "dataset": {
-            "combinator": "or",
-            "rules": [
-              {
-                "property": "pending_swarm_parent",
-                "operator": "isNotEmpty"
-              },
-              {
-                "property": "pending_swarm_removal",
-                "operator": "isNotEmpty"
-              }
-            ]
-          },
-          "blueprintConfig": {
-            "__SERVICE_BLUEPRINT__": {
-              "propertiesSettings": {
-                "order": [],
-                "shown": [
-                  "$title",
-                  "pending_swarm",
-                  "pending_swarm_parent",
-                  "pending_swarm_removal",
-                  "$team",
-                  "$updatedAt"
-                ]
-              }
-            }
-          },
-          "blueprint": "__SERVICE_BLUEPRINT__",
-          "entitiesQueryMode": "optimized",
-          "entitiesQueryMaxResults": 1000,
-          "id": "6mB6rLL8pZdrt4YV"
-        },
-        {
-          "id": "stuckAddsUsers01",
-          "type": "table-entities-explorer",
-          "displayMode": "widget",
-          "title": "Stuck user changes",
-          "description": "Users where add_user_to_swarm or remove_user_from_swarm ran but the matching apply workflow did not finish. Should normally be empty.",
-          "emptyStateText": "No stuck changes",
-          "icon": "Table",
-          "excludedFields": [],
-          "blueprint": "_user",
-          "dataset": {
-            "combinator": "or",
-            "rules": [
-              {
-                "property": "pending_swarm",
-                "operator": "isNotEmpty"
-              },
-              {
-                "property": "pending_swarm_removal",
-                "operator": "isNotEmpty"
-              }
-            ]
-          },
-          "blueprintConfig": {
-            "_user": {
-              "propertiesSettings": {
-                "order": [],
-                "shown": [
-                  "$title",
-                  "pending_swarm",
-                  "pending_swarm_removal",
-                  "$team",
-                  "$updatedAt"
-                ]
-              }
-            }
-          },
-          "entitiesQueryMode": "optimized",
-          "entitiesQueryMaxResults": 1000
         }
       ]
     }

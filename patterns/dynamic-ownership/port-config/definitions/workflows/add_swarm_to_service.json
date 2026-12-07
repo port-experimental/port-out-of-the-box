@@ -5,31 +5,50 @@
   "nodes": [
     {
       "identifier": "trigger",
-      "title": "Add swarm to service",
       "config": {
         "type": "SELF_SERVE_TRIGGER",
         "userInputs": {
           "properties": {
-            "swarm": {
-              "title": "Swarm",
-              "type": "string",
-              "format": "entity",
-              "blueprint": "_team"
-            },
             "service": {
               "title": "Service",
               "type": "string",
               "format": "entity",
               "blueprint": "__SERVICE_BLUEPRINT__"
+            },
+            "swarms": {
+              "title": "Swarms",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "format": "entity",
+                "blueprint": "_team",
+                "dataset": {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "property": "team_kind",
+                      "operator": "=",
+                      "value": "swarm"
+                    },
+                    {
+                      "property": "status",
+                      "operator": "!=",
+                      "value": "retired"
+                    }
+                  ]
+                }
+              }
             }
           },
           "required": [
             "service",
-            "swarm"
+            "swarms"
           ],
           "order": [
             "service",
-            "swarm"
+            "swarms"
           ]
         },
         "published": true,
@@ -42,16 +61,54 @@
       }
     },
     {
-      "identifier": "set_pending_swarm",
-      "title": "Set pending swarm on service",
+      "identifier": "fetch_service",
+      "title": "Read current service owners",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/blueprints/__SERVICE_BLUEPRINT__/entities/{{ .outputs.trigger.service | @uri }}",
+        "method": "GET",
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      },
+      "variables": {
+        "current_teams": "{{ (.result.response.data.entity // .result.response.data).team // [] }}"
+      }
+    },
+    {
+      "identifier": "fetch_swarms",
+      "title": "Read parent teams of selected swarms",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/blueprints/_team/entities/search",
+        "method": "POST",
+        "body": {
+          "query": {
+            "combinator": "and",
+            "rules": [
+              {
+                "property": "$identifier",
+                "operator": "in",
+                "value": "{{ .outputs.trigger.swarms }}"
+              }
+            ]
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60
+      },
+      "variables": {
+        "parent_teams": "{{ [(.result.response.data.entities // [])[] | (.relations.parent_team | if type == \"object\" then .identifier else . end) | select(. != null and . != \"\")] | unique }}"
+      }
+    },
+    {
+      "identifier": "add_swarms_and_parents_to_owners",
+      "title": "Append swarms and parent teams to service owners",
       "config": {
         "type": "UPSERT_ENTITY",
         "blueprintIdentifier": "__SERVICE_BLUEPRINT__",
         "mapping": {
           "identifier": "{{ .outputs.trigger.service }}",
-          "relations": {
-            "pending_swarm": "{{ .outputs.trigger.swarm }}"
-          }
+          "team": "{{ ((.outputs.fetch_service.current_teams // []) + (.outputs.trigger.swarms // []) + (.outputs.fetch_swarms.parent_teams // [])) | map(select(. != null and . != \"\")) | unique }}"
         },
         "onFailure": "terminate",
         "timeoutMinutes": 60
@@ -61,8 +118,16 @@
   "connections": [
     {
       "sourceIdentifier": "trigger",
-      "targetIdentifier": "set_pending_swarm"
+      "targetIdentifier": "fetch_service"
+    },
+    {
+      "sourceIdentifier": "fetch_service",
+      "targetIdentifier": "fetch_swarms"
+    },
+    {
+      "sourceIdentifier": "fetch_swarms",
+      "targetIdentifier": "add_swarms_and_parents_to_owners"
     }
   ],
-  "description": "Stages a swarm on a service. apply_pending_owner then appends it, and its parent team, to the owners."
+  "description": "Adds one or more swarms, and each swarm's parent team, to a service's owners while keeping existing owners."
 }

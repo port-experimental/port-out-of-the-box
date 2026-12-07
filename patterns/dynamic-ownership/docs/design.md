@@ -14,24 +14,25 @@ Reference for how the pattern is built. The [pattern README](../README.md) expla
 
 A swarm always has exactly one **parent domain team**, and that parent co-owns every service the swarm owns. Domain teams own services for the long term. Swarms add temporary, focused ownership on top.
 
-## Why two workflows for each change
+## Why each form workflow reads before it writes
 
-A Port workflow can only replace a list, not append to it or take an item out of it. To add a team to a service, or remove one, without overwriting the other owners, each change is split in two:
+Port's `UPSERT_ENTITY` replaces an entity's `team` list — it does not have a built-in "append" or "remove" mode. Earlier iterations staged changes in `pending_swarm` properties and processed them in separate `ENTITY_UPDATED` event workflows, which added extra schema fields and risked overwriting staged values when two form runs overlapped.
 
-- A **form** workflow only *stages* the change on the entity (`pending_swarm` to add, `pending_swarm_removal` to remove).
-- An **event** workflow fires on that update, builds the new list from the current one plus or minus the staged value, writes it, and clears the staging field.
+Instead, each self-service form workflow performs the whole read-modify-write in a single run:
 
-The Management dashboard lists any entity where staging did not finish, so a failed event workflow does not go unnoticed.
+1. An HTTP (`WEBHOOK`) node reads the target entity from Port's API (`GET {{ .port.apiUrl }}/v1/blueprints/<blueprint>/entities/<id>`), which Port authenticates automatically.
+2. For `add_swarm_to_service`, a second HTTP call searches `_team` for all selected swarms (`POST {{ .port.apiUrl }}/v1/blueprints/_team/entities/search`) so it can pull every swarm's `parent_team` in one request.
+3. An `UPSERT_ENTITY` node computes the updated `team` array in JQ — merging in `(current_teams + swarms)` or subtracting `(current_teams - swarms)` — and writes it back. Because JQ operates on arrays, every add/remove form accepts **one or more swarms** in a single submission, filtered to `team_kind = swarm` (and `status != retired` on the add forms).
 
-Removing a swarm from a service has one extra rule. `apply_pending_owner_removal` only runs if the service would still have at least one owner afterwards. If it would not, the workflow does not run, the staging field stays set, and the request shows on the Management dashboard. The swarm's parent team is never removed by this workflow, so removing a swarm cannot break the rule that a swarm's parent co-owns what the swarm owns.
+Removing swarms from a service has one extra guard. After reading the service's current owners, a `CONDITION` node checks whether `(current_teams - swarms)` still has at least one team. If it does not, the workflow skips the upsert and writes a run summary explaining why the removal was refused. Because each swarm's parent team is long-lived and excluded from the `Swarms` picker, removing swarms never strips a parent team.
 
-**Retire swarm** is a single step. It sets `status` and `end_date` on the swarm and needs no staging, because it does not change a list. It does not take the swarm out of users' teams or services' owners. A workflow cannot loop over entities, so that is done with the removal forms.
+**Retire swarm** is a single `UPSERT_ENTITY` step. It sets `status` to `retired` and `end_date` to today. It does not take the swarm out of users' teams or services' owners — a Port workflow cannot loop over arbitrary entities, so cleanup uses the removal forms.
 
 ## Data model
 
 ![Data model](data-model.png)
 
-The pattern extends `_team`, `_user` and your service blueprint, and creates an `ownership_change` blueprint. Nothing built in is removed. [data-model.md](data-model.md#everything-the-pattern-adds) lists every property, relation and setting it adds, and describes each field, who writes and reads it, and the rules the data must keep.
+The pattern extends `_team`, `_user` and your service blueprint, and creates an `ownership_change` blueprint. Nothing built in is removed, and no staging fields are needed on `_user` or on your service blueprint. [data-model.md](data-model.md#everything-the-pattern-adds) lists every property, relation and setting it adds, and describes each field, who writes and reads it, and the rules the data must keep.
 
 Ownership is Port's built-in `team` field, not a relation: a service's `team` lists its owning teams and a user's `team` lists the teams they belong to.
 
@@ -42,17 +43,13 @@ The `github_login` property is used by the sample GitHub adapter. An adapter for
 | Workflow | Kind | Purpose |
 |---|---|---|
 | `create_swarm` | Self-service form | Creates a swarm `_team` with a parent team |
-| `add_user_to_swarm` | Self-service form | Adds a user to a swarm, keeping the user's existing teams |
-| `apply_pending_swarm` | Event (on `_user` update) | Appends the staged swarm to the user's `team` list and clears `pending_swarm` |
-| `add_swarm_to_service` | Self-service form | Stages a swarm on a service |
-| `apply_pending_owner` | Event (on service update) | Appends the staged swarm and its parent to the service's owners and clears staging |
-| `remove_user_from_swarm` | Self-service form | Stages a swarm to remove from a user. Only swarms are offered |
-| `apply_pending_swarm_removal` | Event (on `_user` update) | Takes the staged swarm out of the user's `team` list, keeps their other teams, and clears `pending_swarm_removal` |
-| `remove_swarm_from_service` | Self-service form | Stages a swarm to remove from a service. Only swarms are offered |
-| `apply_pending_owner_removal` | Event (on service update) | Takes the staged swarm out of the service's owners, keeps the parent team and other owners, and clears staging. Does not run if no owner would be left |
+| `add_user_to_swarm` | Self-service form | Reads the user's current teams and appends one or more non-retired swarms |
+| `add_swarm_to_service` | Self-service form | Reads the service's owners and the selected swarms, then appends the swarms and their parent teams |
+| `remove_user_from_swarm` | Self-service form | Reads the user's current teams and removes one or more swarms |
+| `remove_swarm_from_service` | Self-service form | Reads the service's owners and removes one or more swarms, keeping parent teams and other owners; refuses if no owner would remain |
 | `retire_swarm` | Self-service form | Sets a swarm's `status` to `retired` and its `end_date` to today. Only active or planned swarms are offered |
-| `log_service_owner_change` | Event | Writes an `ownership_change` record when a service's owners change |
-| `log_user_team_change` | Event | Writes an `ownership_change` record when a user's teams change |
+| `log_service_owner_change` | Event (on service update) | Writes an `ownership_change` record when a service's owners change |
+| `log_user_team_change` | Event (on `_user` update) | Writes an `ownership_change` record when a user's teams change |
 
 ## Dashboards (optional)
 
@@ -60,5 +57,5 @@ The `github_login` property is used by the sample GitHub adapter. An adapter for
 |---|---|
 | Org Structure | People and their teams, services and owners, teams by kind |
 | My Team | The signed-in user's teammates, and the services their teams own |
-| Management | People in no team, services with no owner, and stuck user and service changes: adds or removals whose apply workflow did not finish |
+| Management | People in no team and services with no owner |
 | Ownership trail | All ownership changes, service owner changes, and team membership changes |

@@ -2,29 +2,5 @@
   "identifier": "__SERVICE_BLUEPRINT__",
   "ownership": {
     "type": "Direct"
-  },
-  "schema": {
-    "properties": {
-      "pending_swarm_removal": {
-        "type": "string",
-        "title": "Pending swarm removal",
-        "description": "Staging field. remove_swarm_from_service sets it and apply_pending_owner_removal clears it. Should normally be empty."
-      }
-    }
-  },
-  "relations": {
-    "pending_swarm": {
-      "title": "Pending swarm",
-      "target": "_team",
-      "required": false,
-      "many": false,
-      "description": "Staging relation. add_swarm_to_service sets it and apply_pending_owner clears it. Should normally be empty."
-    }
-  },
-  "mirrorProperties": {
-    "pending_swarm_parent": {
-      "title": "Pending swarm parent",
-      "path": "pending_swarm.parent_team.$identifier"
-    }
   }
 }

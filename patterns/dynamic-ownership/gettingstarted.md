@@ -55,7 +55,7 @@ export CREATE_SERVICE_BLUEPRINT=true
 ./apply.sh --with-pages
 ```
 
-The dry run changes nothing. It prints what each step would do. Read it before you apply. The script adds the pattern's fields to `_team` and `_user`, extends the `service` blueprint (or creates it, if it is missing and `CREATE_SERVICE_BLUEPRINT=true`), creates the `ownership_change` blueprint, creates the twelve workflows, and creates or updates the four dashboards. The fields are listed in [`docs/data-model.md`](docs/data-model.md#everything-the-pattern-adds).
+The dry run changes nothing. It prints what each step would do. Read it before you apply. The script adds the pattern's fields to `_team` and `_user`, ensures Direct ownership on the `service` blueprint (or creates it, if it is missing and `CREATE_SERVICE_BLUEPRINT=true`), creates the `ownership_change` blueprint, creates the eight workflows, and creates or updates the four dashboards. The fields are listed in [`docs/data-model.md`](docs/data-model.md#everything-the-pattern-adds).
 
 This is an example of the dry run's output, from a sandbox where `service` already exists. Your lines can differ:
 
@@ -66,14 +66,14 @@ Dry run: nothing will be changed
 
 1. Blueprints
   would update blueprint _team: add end_date, period, start_date, status, team_kind, parent_team, parent_team_name, size
-  would update blueprint _user: add github_login, pending_swarm, pending_swarm_removal
+  would update blueprint _user: add github_login
   would create blueprint ownership_change
-  would update blueprint service: add pending_swarm_removal, pending_swarm, pending_swarm_parent
+  would update blueprint service: ensure Direct ownership
 
 2. Workflows
   would create workflow create_swarm
   would create workflow add_user_to_swarm
-  ...                                      (twelve workflow lines in total)
+  ...                                      (eight workflow lines in total)
 
 3. Pages
   would create page org_structure          (or "update", if the page exists)
@@ -179,12 +179,12 @@ Run these in the sandbox. You run each form in Port, or you approve the agent to
 | Check | How | Expected |
 |---|---|---|
 | Create a swarm | **Create swarm**, name `Checkout`, period `2026Q4`, parent `platform` | A `_team` entity with `team_kind = swarm` and `parent_team` set |
-| Add a user | **Add user to swarm** for `bob-port-demo-user` and Checkout | Bob's teams gain Checkout. `pending_swarm` is empty. Alice stays on `payments` |
+| Add a user | **Add user to swarm** for `bob-port-demo-user` and Checkout | Bob's teams gain Checkout. Alice stays on `payments` |
 | Link to a service | **Add swarm to service** for `payments_api`, then again for `payments_ledger` | Both services gain Checkout and `platform`. The other owners stay |
 | Second swarm | Create `Alerts` with parent `platform`, add `carol-port-demo-user`, and add it to `payments_notifications` | Notifications gains Alerts and `platform`. Checkout's services are unchanged |
-| Remove a user | **Remove user from swarm** for `bob-port-demo-user` and Checkout | Checkout is gone from that user. The other teams stay. `pending_swarm_removal` is empty |
+| Remove a user | **Remove user from swarm** for `bob-port-demo-user` and Checkout | Checkout is gone from that user. The other teams stay |
 | Remove from a service | **Remove swarm from service** for `payments_ledger` and Checkout | Checkout is gone from the ledger. `platform` and the other owners stay. The API still has Checkout |
-| Last-owner guard | Set a service's owners to a single swarm by hand, then run **Remove swarm from service** | The owners stay as they are. The service shows on **Stuck service changes**. Clear `pending_swarm_removal` by hand afterwards |
+| Last-owner guard | Set a service's owners to a single swarm by hand, then run **Remove swarm from service** | The owners stay as they are, and the workflow run summary explains that removing the last owner was refused |
 | Retire a swarm | **Retire swarm** for Alerts | `status` is `retired` and `end_date` is today. Members and owners stay as they are |
 | Audit | Open **Ownership trail** | A row for each service change and each membership change |
 | GitHub dry run | [Sample setup, step 3.5](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync), once per service | Each diff matches that service's Port owners |
@@ -195,5 +195,5 @@ If an owner or a team disappears after a form runs, stop. Leave the GitHub sync 
 ## Remove the sandbox
 
 1. **GitHub.** Follow [sample-github-setup.md](adapters/github-sync/sample-github-setup.md#clean-up).
-2. **Port CLI.** The CLI folder has no remove command. Delete the twelve workflows, the four pages, and the `ownership_change` blueprint in Port. Deleting `ownership_change` deletes its audit rows.
-3. **Sample data.** The swarms, the sample users, the three services, and any `pending_swarm` values stay in the catalog. Delete them in Port when you are done with the sandbox.
+2. **Port CLI.** The CLI folder has no remove command. Delete the eight workflows, the four pages, and the `ownership_change` blueprint in Port. Deleting `ownership_change` deletes its audit rows.
+3. **Sample data.** The swarms, the sample users, and the three services stay in the catalog. Delete them in Port when you are done with the sandbox.
