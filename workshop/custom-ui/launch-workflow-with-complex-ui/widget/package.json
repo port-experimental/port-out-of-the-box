@@ -1,0 +1,40 @@
+{
+  "name": "port-workflow-launcher-widget",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Port custom widget: rich multi-tenant picker that starts a workflow and follows the run",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack serve --mode development",
+    "typecheck": "tsc --noEmit",
+    "upload": "port-plugins upload --file dist/index.html --identifier workflow-launcher --title \"Workflow Launcher\" --description \"Tenant picker that starts a workflow and follows the run\" --params \"$(cat upload-params.json)\" --upsert",
+    "plugins:list": "port-plugins list",
+    "plugins:delete": "port-plugins delete workflow-launcher"
+  },
+  "dependencies": {
+    "@port-labs/plugins-sdk": "0.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@port-labs/port-plugins-cli": "0.1.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "css-loader": "7.1.5",
+    "html-webpack-plugin": "5.6.8",
+    "postcss": "8.5.33",
+    "postcss-loader": "8.2.2",
+    "postcss-preset-env": "10.6.1",
+    "react-dev-utils": "12.0.1",
+    "style-loader": "4.0.0",
+    "terser-webpack-plugin": "5.6.1",
+    "ts-loader": "9.6.2",
+    "typescript": "5.9.3",
+    "webpack": "5.113.0",
+    "webpack-cli": "6.0.1",
+    "webpack-dev-server": "5.2.7"
+  }
+}

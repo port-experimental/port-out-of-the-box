@@ -1,0 +1,8 @@
+node_modules/
+
+# The repository root ignores dist/. The built widget is committed on purpose so
+# the workshop can be followed without building first, and CI checks that the
+# committed file is up to date with the source.
+!widget/dist/
+widget/dist/*
+!widget/dist/index.html
