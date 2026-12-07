@@ -117,6 +117,59 @@ Steps 1 and 3 made a swarm and gave it members. This step makes the swarm an own
 - **Order doesn't matter.** You can link a swarm before or after you add its members. A swarm with no members adds nobody downstream, and the adapter refuses to run if the owners resolve to no people.
 - **Removing is a separate form.** **Remove swarm from service** takes a swarm out of the owners, and the parent stays.
 
+### 5. Sync to the downstream system
+
+Steps 1 to 4 change owners in Port. This step makes the downstream system match them. In the example, the downstream system is GitHub, and the downstream group is the team `owners-<repo>`. The sync itself is in [`adapters/github-sync`](adapters/github-sync). This section is about what starts it.
+
+**What you do.** Once, apply the two External Sync workflows with `./apply.sh --with-github-sync` (set `GITHUB_ORG` first). They are in the category **Dynamic Ownership - External Sync**. After that, nothing else is needed. Each change in steps 3, 4 and 6 starts the sync.
+
+**What Port does.** Two workflows, both in apply mode:
+
+- **Sync service owners to GitHub** runs when a service's `team` list changes. It starts the GitHub workflow `sync-owners.yml` for that one service.
+- **Sync user teams to GitHub** runs when a user's `team` list changes. It starts `sync-owners.yml` with the teams that were added or removed. The sync then finds every service those teams own and updates each one.
+
+Both wait for the GitHub run and show its result in Port. The Port run links to the GitHub run.
+
+**What you should see.** The Port run ends as "Workflow succeeded". In GitHub, each `owners-<repo>` team matches the owners in Port. Adds and removals both work, so a removal in step 6 takes the person out of GitHub.
+
+**Rules.**
+
+- **Only a change to a `team` list starts the sync.** Deleting a user or a service does not.
+- **Runs for one repository can race.** GitHub runs one sync at a time per repository and keeps only the newest waiting run. Two user changes close together are not queued against each other. The sync reads Port's current state each time, so run it again if a team looks wrong.
+- **A service with no `owners-<repo>` team is skipped** when a user change started the sync, and reported as a failure when a service change started it.
+- **The first apply can remove people.** The sync runs in apply mode. Read the dry run first, as the [GitHub setup](adapters/github-sync/sample-github-setup.md) describes.
+- **Port's GitHub integration App needs Actions: Read and write.** Without it, the Port run fails with `Resource not accessible by integration`, and GitHub does not change. See [Permissions you need](gettingstarted.md#permissions-you-need).
+
+### 6. Undo changes
+
+Each add form has a reverse. Use these to take people or services out of their teams. They never delete an entity. Run them in this order when you are removing a swarm: first take it out of the users, then out of the services, then retire it.
+
+**What you do.**
+
+- **Remove user from swarm** (`s4_remove_user_from_swarm`). Pick one user and one or more swarms. Those swarms are taken out of the user's `team` list. Every other team stays.
+- **Remove swarm from service** (`s5_remove_swarm_from_service`). Pick one service and one or more swarms. Those swarms are taken out of the service's owners. The swarm's parent team stays, and so does every other owner.
+- **Retire swarm** (`s6_retire_swarm`). Pick a swarm. Its `status` becomes `retired` and its `end_date` becomes today. Members and owners are not touched.
+
+**What Port does.**
+
+- The two removal forms read the current entity and write back the list without the selected swarms, the same way the add forms work.
+- **Remove swarm from service** checks first. If no owner would remain, it refuses the change and writes a summary to the run. The owners stay as they are.
+- **Retire swarm** changes no `team` list. It does not appear in the audit trail, and it does not start the sync.
+
+**What you should see.**
+
+- After a removal from a user, the user's teams no longer include the swarms, and the audit trail gains one row with `entity_type` `user` and `change_type` `membership`.
+- After a removal from a service, the owners no longer include the swarm, and the audit trail gains one row with `entity_type` `service` and `change_type` `owning_team`.
+- In GitHub, once step 5 is set up, the removed people are taken off the affected `owners-<repo>` teams.
+- After a retirement, the swarm no longer appears in the pickers for forms 2 and 3.
+
+**Rules.**
+
+- **Removal does not delete a swarm or an entity.** The swarm stays in Port. Only the team lists change.
+- **A user can be removed from one swarm and keep the others.** Removing a swarm the user isn't in changes nothing.
+- **A service can't be left with no owner.** If the swarm is the only owner left, the removal is refused. Add another owner first, then remove this one.
+- **Retiring a swarm does not remove it from users or services.** Do the two removals first. Otherwise the members stay in GitHub.
+
 ## Requirements
 
 - A Port organization, client credentials, and admin rights to change blueprints.
