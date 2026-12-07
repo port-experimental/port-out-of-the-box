@@ -3,8 +3,8 @@
 # Adds the identity pattern's relation to Port's built-in _team blueprint, using the
 # Port CLI, after checking that the GitHub integration's pieces are in place.
 #
-# _user needs no change. The GitHub integration adds the git_hub_user relation (and the
-# git_hub_username mirror property) to _user itself. This script only checks that they exist.
+# _user needs no change. Port's default data model has the git_hub_user relation (and the
+# git_hub_username mirror property) on _user. This script only checks that the relation exists.
 #
 # It is merge-only: existing properties, relations and mirror properties are kept.
 # It is safe to run more than once.
@@ -60,11 +60,11 @@ for blueprint in githubUser githubTeam; do
   fi
 done
 
-# The GitHub integration adds this relation to _user. The mapping in
+# Port's default data model has this relation on _user. The mapping in
 # ../definitions/integrations/github-mapping.yaml sets it. Do not add a second one.
 USER_RELATION="git_hub_user"
 if [ "$(api "/blueprints/_user" --unwrap blueprint | jq -r --arg r "$USER_RELATION" '.relations | has($r)')" != "true" ]; then
-  say "Blueprint '_user' has no '${USER_RELATION}' relation. The GitHub integration adds it on install." >&2
+  say "Blueprint '_user' has no '${USER_RELATION}' relation. New organizations have it in Port's default data model." >&2
   say "Check the integration version and the relation name on _user, then update github-mapping.yaml to match." >&2
   exit 1
 fi

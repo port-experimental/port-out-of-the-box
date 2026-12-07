@@ -4,7 +4,7 @@
 # githubTeam blueprints exist.
 
 # 1. Link each Port user to the GitHub user with the same email.
-#    _user.git_hub_user is the relation the GitHub integration adds to _user. Do not add another.
+#    _user.git_hub_user is in Port's default data model. Do not add another relation.
 #    The value must be the same expression as the identifier of your githubUser resource
 #    (`.login` unless you changed it), or the relation points at nothing.
 #    This only works for GitHub users that have an email. See the README for the no-email path.

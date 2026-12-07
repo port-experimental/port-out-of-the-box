@@ -21,7 +21,7 @@ Copy this prompt into a coding agent. Connect the Port MCP server to the agent i
 - Port team identifiers that match GitHub team slugs. If they don't, decide the convention before step 4.
 
 **Existing setup**
-- `_user` has a `git_hub_user` relation and a `git_hub_username` mirror property. The GitHub integration adds them on install. Keep them. The integration's pull request mapping uses `git_hub_username`, and this pattern fills `git_hub_user`.
+- `_user` has a `git_hub_user` relation and a `git_hub_username` mirror property. They are part of Port's default data model for a new organization. Keep them. The integration's pull request mapping uses `git_hub_username`, and this pattern fills `git_hub_user`.
 - If someone added another relation from `_user` to `githubUser` in an earlier setup, remove that one, so that each user has a single GitHub link. Do not remove `git_hub_user`.
 
 **Tools**
@@ -74,7 +74,7 @@ Each check has an expected result.
 `apply.sh` only adds. Clean up is manual.
 
 1. Delete the two resources you added in step 4 from the GitHub mapping, then click **Save & Resync**.
-2. In the Data model, remove the `githubTeam` relation from `_team`. Leave `git_hub_user` and `git_hub_username` on `_user`. The integration added them, and the pull request mapping uses them. Removing the user resource in step 1 stops new links, but links that are already set stay until you clear them.
+2. In the Data model, remove the `githubTeam` relation from `_team`. Leave `git_hub_user` and `git_hub_username` on `_user`. They are part of Port's default data model, and the pull request mapping uses them. Removing the user resource in step 1 stops new links, but links that are already set stay until you clear them.
 3. Port teams that the mapping created stay in Port. Delete one only after you check that it is not a team you need.
 
 ## Rules for the agent

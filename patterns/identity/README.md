@@ -15,7 +15,7 @@ The pattern uses Port's built-in blueprints as the canonical accounts: `_user` f
 Three rules hold the design together:
 
 - **People are matched by email.** The `_user` identifier is the email address. A tool user whose email matches an existing Port user is linked to that account. If no Port user matches, Port creates a disabled account that an administrator must activate. When a tool has no email for its users, see [When a source system has no email address](#when-a-source-system-has-no-email-address).
-- **The relation exists, the mapping fills it.** The GitHub integration adds a relation from `_user` to its user blueprint (`git_hub_user` for GitHub), but nothing sets it. The pattern adds a resource to the integration's mapping that targets `_user` and sets that relation. It does not add a second relation.
+- **The relation exists, the mapping fills it.** Port's default data model for a new organization already has a relation from `_user` to the GitHub user blueprint (`git_hub_user`), but nothing sets it. The pattern adds a resource to the integration's mapping that targets `_user` and sets that relation. It does not add a second relation.
 - **Teams are matched by slug or name.** The `_team` identifier is the tool's team slug or group name, such as a GitHub team slug or an Okta group name. If the identifiers don't match, the mapping creates duplicate teams.
 - **Membership is read, never written.** Who is on a tool team is read through the tool's own relation, from a tool user to its team. Port does not write it. Fields that Port owns, such as a team's lifecycle, parent or owned services, are not written by identity.
 
@@ -25,7 +25,7 @@ The diagram shows four tools. Only GitHub is covered by this pattern so far. Pag
 
 - A Port organization with the `_user` and `_team` blueprints, and an admin role that can edit blueprints and integration mappings.
 - The integration for each tool you link, installed and syncing. GitHub is the one covered here.
-- A relation from `_user` to each tool's user blueprint. The GitHub integration adds it (`git_hub_user`). A relation from `_team` to each tool's team blueprint, which [`port-config/`](port-config) adds for GitHub.
+- A relation from `_user` to each tool's user blueprint. For GitHub it is `git_hub_user`, which is in Port's default data model. A relation from `_team` to each tool's team blueprint, which [`port-config/`](port-config) adds for GitHub.
 - An email address for each tool user, or the approach in [When a source system has no email address](#when-a-source-system-has-no-email-address).
 - An agreed team identifier convention, so that each Port team matches one tool team.
 
@@ -37,7 +37,7 @@ Matching on email assumes that the tool gives Port an email for every user. Some
 
 | Relation | From, to | Set by |
 |---|---|---|
-| `git_hub_user` | `_user` to `githubUser` (single) | Added by the GitHub integration. A Port workflow sets it, from the user's `github_login` |
+| `git_hub_user` | `_user` to `githubUser` (single) | In Port's default data model. A Port workflow sets it, from the user's `github_login` |
 | `githubTeam` | `_team` to `githubTeam` (single) | The GitHub integration's team mapping |
 | `team` | `githubUser` to `githubTeam` (many) | The GitHub integration |
 
