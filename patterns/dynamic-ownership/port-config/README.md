@@ -9,7 +9,7 @@ What the [dynamic ownership pattern](../README.md) creates in Port, and how to a
 
 ## What apply.sh applies
 
-`apply.sh` applies these files from [`definitions/`](definitions), in order. It supports `--dry-run` and `--with-pages`.
+`apply.sh` applies these files from [`definitions/`](definitions), in order. It supports `--dry-run`, `--with-pages`, and `--with-github-sync`. The last adds the two External Sync workflows from [`../adapters/github-sync/port-config`](../adapters/github-sync/port-config). It needs `GITHUB_ORG`, and reads `GITHUB_INTEGRATION_ID` (default `github-ocean`) and `SYNC_REPO` (default `ownership-sync`).
 
 | Path in `definitions/` | Contents |
 |---|---|
@@ -17,7 +17,7 @@ What the [dynamic ownership pattern](../README.md) creates in Port, and how to a
 | `blueprints/service.additions.json` | Ensures Direct ownership on your service blueprint |
 | `blueprints/service.minimal.json` | A minimal service blueprint, used only when you ask the script to create one |
 | `blueprints/ownership_change.json` | The audit blueprint |
-| `workflows/` | The eight workflows. The six forms are in the category "Dynamic Ownership", numbered 1 to 6 in the order you use them. The two audit workflows are in "Dynamic Ownership Trail" |
+| `workflows/` | The eight workflows. The six forms are in the category "Dynamic Ownership", numbered 1 to 6 in the order you use them. The two audit workflows are in "Dynamic Ownership Trail". With `--with-github-sync`, two more are added in "Dynamic Ownership - External Sync" |
 | `pages/` | The four dashboards, applied only with `--with-pages` |
 
 `apply.sh` **merges** into the built-in `_team` and `_user` blueprints and into your service blueprint. It reads the current definition, adds what the pattern needs, and writes the result back. Existing properties, relations and ownership settings are kept. The `ownership_change` blueprint, the workflows and the pages are upserted.

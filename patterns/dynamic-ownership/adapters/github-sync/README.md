@@ -18,18 +18,23 @@ Any adapter does the following. The GitHub adapter is one way to do it.
 
 | Path | Contents |
 |---|---|
-| `.github/workflows/sync-owners.yml` | The workflow, started by hand from the Actions tab. It must sit at the root of the repository that runs it. |
+| `.github/workflows/sync-owners.yml` | The workflow. It is started by Port, or by hand from the Actions tab. It must sit at the root of the repository that runs it. |
 | `scripts/sync-owners.mjs` | The sync. Needs Node 20 and no packages. |
+| `port-config/workflows/` | The two Port workflows that start the sync: `s9_sync_service_change` and `s9_sync_user_change`, in the category "Dynamic Ownership - External Sync". Apply them with `./apply.sh --with-github-sync` |
 
 The workflow is a thin wrapper around the script. To run the script from another CI system, set the same environment variables and run `node scripts/sync-owners.mjs`.
+
+The workflow takes either `service` and `repo`, for one service, or `teams`, a comma separated list of Port team identifiers, for every service those teams own. Port uses the first after a service change and the second after a user change. In `teams` mode the repository name is the service identifier with `_` replaced by `-`, and a service with no `owners-<repo>` team is skipped.
 
 Setup steps, including the test organization, the GitHub App and the secrets, are in [sample-github-setup.md](sample-github-setup.md). The Port half is the [getting started guide](../../gettingstarted.md).
 
 ## Behaviors to know
 
 - **The first apply can remove people.** GitHub adds the creator of a team to it. If you created `owners-<repo>` by hand, your own account is in it, and the sync removes it because it is not an owner in Port. Check the dry run.
-- **One run, one repository.** Run it once per service and repository pair.
-- **Not scheduled.** There is no trigger from Port and no cron. To sync on a schedule, add an `on: schedule` trigger and loop over your services.
+- **One run, one service,** unless you give `teams`. By hand, run it once per service and repository pair.
+- **Port starts it** when a service's owning teams or a user's teams change, in `apply` mode, if you applied the two External Sync workflows. Port's GitHub integration App needs **Actions: Read and write** for this. See 3.7 in [sample-github-setup.md](sample-github-setup.md).
+- **Only changes to the `team` list start it.** Deleting a user or a service, or a change made while the Port workflows are not applied, does not. There is no cron. To sync on a schedule, add an `on: schedule` trigger that runs with `teams` set to your swarm identifiers.
+- **Runs for the same repository queue, but runs started by a user change do not queue against each other,** so two changes close together can race. The sync reads Port's current state each time. Run it again if a team looks wrong.
 - **Port users without an identifier are skipped.** The job summary lists them, so you can add the identifier in Port.
 
 ## Replacing it

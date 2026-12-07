@@ -24,7 +24,7 @@ Use a test organization, not one your team depends on.
 | Membership App client ID (`ownership-sync-membership`) | none | Repository variable `OWNERSHIP_APP_CLIENT_ID` |
 | Membership App installation ID | none | Repository variable `OWNERSHIP_INSTALLATION_ID` |
 | Membership App private key | none | Repository secret `OWNERSHIP_APP_PRIVATE_KEY` |
-| Port's GitHub integration ID | `github-ocean` in the sandbox | Port's Connectors page. Used by the Port workflow. See 3.7 |
+| Port's GitHub integration ID | `github-ocean` in the sandbox | Port's Connectors page. Used by the Port workflow. Its GitHub App needs **Actions: Read and write**. See 3.7 |
 
 `TEST_LOGINS` is a space-separated list of GitHub usernames. Each value is a username, such as `alice-port-demo-user`, not an email address and not a person's name. Leave it empty to skip the invitations.
 
@@ -169,9 +169,9 @@ Come back here after [step 4 of the getting started guide](../../gettingstarted.
 
 **3.1 Create the membership App (you).** This App changes team membership when the sync runs. Create it from the organization's settings, not your personal settings. Open `https://github.com/organizations/$GH_ORG/settings/apps/new`, or go to the organization's **Settings > Developer settings > GitHub Apps > New GitHub App**. An App created from your personal settings belongs to your account, and "Install App" then offers only your personal account.
 
-Name it `ownership-sync-membership`. Do not reuse the name `port-pattern-dynamic-ownership`, because Port's GitHub integration already uses that App. Under **Organization permissions**, set **Members** to **Read and write**, and leave every other permission at no access. Install it on the organization. Generate a private key. Note the **Client ID** and the **installation ID**, which is the number at the end of the installation URL. This is manual. Creating an App needs the GitHub UI.
+Name it `ownership-sync-membership`, or another name that no App in the organization uses. Port's GitHub integration has its own App, and the two are separate. Under **Organization permissions**, set **Members** to **Read and write**, and leave every other permission at no access. Install it on the organization. Generate a private key. Note the **Client ID** and the **installation ID**, which is the number at the end of the installation URL. This is manual. Creating an App needs the GitHub UI.
 
-This App needs no Actions permission. Port starts the sync through its own GitHub integration, which is covered in 3.7.
+This App needs no Actions permission. Port starts the sync through its own GitHub integration, and that App does need one: **Actions: Read and write**. It is covered, with how to check it, in 3.7.
 
 **3.2 Check the teams.** Section 2 created `owners-payments-api`, `owners-payments-ledger` and `owners-payments-notifications`, and pointed each `CODEOWNERS` file at its team. Check that the members are the people you expect, and remove anyone else as in step 2.7. For your own repositories, create one team per repository named `owners-<repo>`, with `CODEOWNERS` pointing at it, for example:
 
@@ -205,7 +205,7 @@ gh secret set PORT_CLIENT_SECRET -R $GH_ORG/$SYNC_REPO -b "$PORT_CLIENT_SECRET"
 
 Set `OWNERSHIP_APP_PRIVATE_KEY` from a file, for example `gh secret set OWNERSHIP_APP_PRIVATE_KEY -R $GH_ORG/$SYNC_REPO < app-key.pem`, then delete the file. The other App values are set the same way, with `gh variable set`. Never paste the private key into a chat.
 
-**3.5 Run a dry run.** The sync handles one service and one repository per run. Open **Actions > Sync owners team > Run workflow**, or run it with `gh workflow run sync-owners.yml -R $GH_ORG/$SYNC_REPO`, once for each row:
+**3.5 Run a dry run.** The sync handles one service and one repository per run, or a list of teams (below). Open **Actions > Sync owners team > Run workflow**, or run it with `gh workflow run sync-owners.yml -R $GH_ORG/$SYNC_REPO`, once for each row:
 
 | `service` | `repo` | Team the run updates |
 |---|---|---|
@@ -217,6 +217,8 @@ Set `mode` to `dry-run` for each.
 
 These runs are manual. Once Port starts the sync on owner changes (3.7), the runs are triggered by Port instead, and these checks stay useful for testing.
 
+To sync every service that some teams own in one run, leave `service` and `repo` empty and set `teams` to a comma separated list of Port team identifiers, for example `swarm-checkout-2026q4`. The repository name is the service identifier with `_` replaced by `-`. Give either `service` and `repo`, or `teams`, not both. This is the form Port uses after a user change.
+
 **Expected:** each job summary lists the members to add, remove, and leave alone. It makes no changes to GitHub. The three diffs can differ, because the services do not have to share owners.
 
 **3.6 Apply.** Only after you have reviewed each dry run, run the same three workflows with `mode = apply`.
@@ -225,9 +227,38 @@ These runs are manual. Once Port starts the sync on owner changes (3.7), the run
 
 > **Warning:** the first apply can remove people. GitHub adds the creator of a team to it. If you created `owners-<repo>` by hand, or with section 2, your own account is in it, and the sync removes it because it is not an owner in Port. Step 2.7 removes it. Check the dry run first.
 
-**3.7 Let Port start the sync (no token).** In the pattern, Port starts the sync whenever the owners of a service or the teams of a user change. Port does this with its GitHub integration, which is already connected to the sandbox organization. You don't create a token or a Port secret for it.
+**3.7 Let Port start the sync (no token).** Port starts the sync whenever the owners of a service or the teams of a user change, so you don't have to run it by hand. Port does this with its GitHub integration, which is already connected to the sandbox organization. You don't create a token or a Port secret for it.
 
-Port's GitHub integration is a GitHub App, `port-pattern-dynamic-ownership`, that Port created when you connected GitHub in Port. It has Actions write on the organization, which lets it start workflows. It does not change team membership, and the sync does not use it for that.
+Two Port workflows do the work. They sit in the category **Dynamic Ownership - External Sync**. They belong to this GitHub adapter, not to the core pattern, so a customer on another system replaces these two and keeps everything else. They are in [`port-config/workflows`](port-config/workflows) in this folder.
+
+| Workflow | Starts when | What it starts |
+|---|---|---|
+| `s9_sync_service_change`, "Sync service owners to GitHub" | A service's owning teams change, by adding or by removing | `sync-owners.yml` for that service, with `repo` set to the service identifier with `_` replaced by `-`, and `mode` set to `apply` |
+| `s9_sync_user_change`, "Sync user teams to GitHub" | A user's teams change, by adding or by removing | `sync-owners.yml` with `teams` set to the teams that were added or removed and `mode` set to `apply`. The sync finds every service those teams own and updates each `owners-<repo>` team |
+
+A user change can reach many services, and a Port workflow cannot loop over them. That is why the second workflow passes team names and lets the sync find the services.
+
+Both workflows wait for the GitHub run and mark the Port run succeeded or failed. The GitHub run fails if any membership change fails, so a successful Port run means every change went through. The Port run links to the GitHub run.
+
+**Permissions this needs.** An organization owner does this part.
+
+Port's GitHub integration is a GitHub App that Port created when you connected GitHub in Port. Its name differs between organizations. In the sandbox this was tested in, it was `port-identity-sync`. It does not change team membership, and the sync does not use it for that. It only starts the workflow.
+
+Starting a workflow needs the permission **Actions: Read and write** on that App. The App may only have **Read** when you connect GitHub. Check it:
+
+```bash
+gh api orgs/$GH_ORG/installations --jq '.installations[] | {app_slug, repository_selection, permissions}'
+```
+
+Find Port's integration App in the list. `permissions.actions` must be `write`, and `repository_selection` must be `all`, or `selected` with `$SYNC_REPO` included. If `actions` is `read`:
+
+1. Open the App's permissions page: `https://github.com/organizations/$GH_ORG/settings/apps/<app_slug>/permissions`. Under **Repository permissions**, set **Actions** to **Read and write**, and save.
+2. In the organization, open **Settings > GitHub Apps > Installed GitHub Apps**, open the App, and accept the permission update. Until you accept it, the installation keeps the old permission.
+3. Run the `gh api` command again to check that `actions` now says `write`.
+
+If the App's permissions page is not available to you, your organization does not own the App, and its owner has to make the change.
+
+Without this permission, the Port workflow fails at its second step with `Error dispatching workflow: Resource not accessible by integration`. Nothing changes in GitHub.
 
 The Port workflow node that starts the sync is an integration action. It asks the integration to run `sync-owners.yml` in `$SYNC_REPO`. The node sets:
 
@@ -243,9 +274,36 @@ Check the integration first:
 1. In Port, open the **Connectors** page (Data sources), and find the GitHub integration. Note its identifier.
 2. Confirm it is installed and that actions processing is on. For an installation hosted by Port, actions processing is on by default.
 
-The workflow node waits for the GitHub run to finish, and it reports success or failure to Port. The trigger workflows are not yet in the pattern's Port definitions. Once they are, test one run before you rely on them: change a team in Port, and check that a `sync-owners.yml` run starts in `$SYNC_REPO`. If Port rejects the request, stop and report the exact error.
+Port reports the GitHub run's result back through webhook events. Live events are on by default for an installation hosted by Port. A self-hosted installation needs them turned on, or the Port run stays at "Dispatching workflow".
 
-**Expected:** the Connectors page lists the GitHub integration as installed. No GitHub token or Port secret is needed for the sync.
+**Apply the two workflows.** The apply script creates them when you add `--with-github-sync`. Run it after 3.5 and 3.6, so you have read the dry runs and applied the first sync by hand. The workflows run in `apply` mode, so the first change they see can remove people from a team. Read the warning under 3.6.
+
+```bash
+cd patterns/dynamic-ownership/port-config
+export GITHUB_ORG=$GH_ORG
+# Optional. Defaults: GITHUB_INTEGRATION_ID=github-ocean, SYNC_REPO=ownership-sync
+./apply.sh --dry-run --with-github-sync
+./apply.sh --with-github-sync
+```
+
+**Test it.** Change who owns something in Port, and check that GitHub follows:
+
+1. Run **Add swarm to service** for one service, or **Add user to swarm** for one user.
+2. In Port, open **Workflows**. The matching `s9_sync_*` run shows "Workflow succeeded", with a link to the GitHub run.
+3. Open that GitHub run's summary. It lists who was added or removed on each `owners-<repo>` team. Check the team in GitHub.
+4. Take the change back, for example by clearing the user's teams, and check that the same two places show the removal.
+
+If Port rejects the request, stop and report the exact error. The most common cause is the Actions permission above.
+
+**Expected:** the Connectors page lists the GitHub integration as installed. Each change in Port starts one GitHub run, the Port run ends as successful, and the `owners-<repo>` teams match Port. No GitHub token or Port secret is needed for the dispatch.
+
+**Limits to know**
+
+- **The first apply can remove people.** The workflows run in `apply` mode. Do 3.5 and 3.6 first.
+- **Only a change to the `team` list starts them.** Deleting a service or a user entity, or retiring a swarm, does not. Remove the user from the swarm and the swarm from the service, as the forms do.
+- **The repository name comes from the service identifier,** with `_` replaced by `-`. A service with a different repository name needs the workflow changed.
+- **A service with no `owners-<repo>` team is skipped** when the sync was started by a user change, and reported as a failure when it was started by a service change.
+- **Two changes close together can race.** GitHub runs one sync at a time per repository and keeps only the newest waiting run. Runs started by a user change are not queued against each other. The sync reads Port's current state each time, so if a team looks wrong after a burst of changes, run the sync once more for that service.
 
 ## Clean up
 

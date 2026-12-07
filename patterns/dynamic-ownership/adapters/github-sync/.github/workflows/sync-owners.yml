@@ -1,16 +1,26 @@
 name: Sync owners team
 
+# Started by Port (the two "External Sync" workflows) or by hand from the Actions tab.
+# Give either service and repo, or teams.
+
 on:
   workflow_dispatch:
     inputs:
       service:
-        description: Port service identifier (e.g. payments_api)
-        required: true
+        description: Port service identifier (e.g. payments_api). Use with repo.
+        required: false
         type: string
+        default: ''
       repo:
-        description: GitHub repo name (e.g. payments-api). Team synced is owners-<repo>.
-        required: true
+        description: GitHub repo name (e.g. payments-api). Team synced is owners-<repo>. Use with service.
+        required: false
         type: string
+        default: ''
+      teams:
+        description: Comma separated Port team identifiers. Syncs every service those teams own. Use instead of service and repo.
+        required: false
+        type: string
+        default: ''
       mode:
         description: dry-run only reports the diff. apply changes GitHub team membership.
         required: true
@@ -23,8 +33,10 @@ on:
 permissions:
   contents: read
 
+# One run at a time per repository. A run that names teams touches several repositories,
+# so each one gets its own group instead of replacing another run that is still waiting.
 concurrency:
-  group: sync-owners-${{ inputs.repo }}
+  group: sync-owners-${{ inputs.repo != '' && inputs.repo || format('teams-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -39,7 +51,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: Sync owners-${{ inputs.repo }} (${{ inputs.mode }})
+      - name: Sync owners teams (${{ inputs.mode }}) ${{ inputs.repo || inputs.teams }}
         env:
           PORT_CLIENT_ID: ${{ secrets.PORT_CLIENT_ID }}
           PORT_CLIENT_SECRET: ${{ secrets.PORT_CLIENT_SECRET }}
@@ -51,5 +63,6 @@ jobs:
           SERVICE_BLUEPRINT: ${{ vars.SERVICE_BLUEPRINT }}
           SERVICE: ${{ inputs.service }}
           REPO: ${{ inputs.repo }}
+          TEAMS: ${{ inputs.teams }}
           MODE: ${{ inputs.mode }}
         run: node scripts/sync-owners.mjs

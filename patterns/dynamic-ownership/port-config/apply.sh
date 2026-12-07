@@ -9,6 +9,9 @@
 #   ./apply.sh                 apply everything
 #   ./apply.sh --dry-run       show what would be applied, change nothing
 #   ./apply.sh --with-pages    also create the four dashboard pages
+#   ./apply.sh --with-github-sync
+#                              also create the two GitHub adapter workflows that start the
+#                              GitHub sync when owners change (category "Dynamic Ownership - External Sync")
 #
 # Configuration (environment variables):
 #   PORT_CLIENT_ID, PORT_CLIENT_SECRET   required
@@ -17,6 +20,11 @@
 #   CREATE_SERVICE_BLUEPRINT             true to create SERVICE_BLUEPRINT when it does not exist. Default: false
 #   REQUESTOR_TEAMS                      comma separated Port team identifiers allowed to run the forms,
 #                                        in addition to the Admin role. Default: none
+#
+# Only with --with-github-sync:
+#   GITHUB_ORG                           required. The GitHub organization that holds the sync repository
+#   GITHUB_INTEGRATION_ID                Port's GitHub integration identifier. Default: github-ocean
+#   SYNC_REPO                            repository that holds sync-owners.yml. Default: ownership-sync
 
 set -euo pipefail
 
@@ -24,13 +32,18 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The Port objects are JSON files in the definitions folder inside this one.
 DEFS="$(cd "$DIR/definitions" && pwd)"
 
+# The GitHub adapter keeps its Port workflows next to its own code.
+GITHUB_SYNC_DEFS="$(cd "$DIR/../adapters/github-sync/port-config" && pwd)"
+
 DRY_RUN=false
 WITH_PAGES=false
+WITH_GITHUB_SYNC=false
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=true ;;
     --with-pages) WITH_PAGES=true ;;
-    -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    --with-github-sync) WITH_GITHUB_SYNC=true ;;
+    -h|--help) sed -n '2,27p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown argument: $arg" >&2; exit 2 ;;
   esac
 done
@@ -41,6 +54,9 @@ export PORT_API_URL="${PORT_API_URL:-https://api.port.io/v1}"
 SERVICE_BLUEPRINT="${SERVICE_BLUEPRINT:-service}"
 CREATE_SERVICE_BLUEPRINT="${CREATE_SERVICE_BLUEPRINT:-false}"
 REQUESTOR_TEAMS="${REQUESTOR_TEAMS:-}"
+GITHUB_ORG="${GITHUB_ORG:-}"
+GITHUB_INTEGRATION_ID="${GITHUB_INTEGRATION_ID:-github-ocean}"
+SYNC_REPO="${SYNC_REPO:-ownership-sync}"
 
 for tool in port jq; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
@@ -51,12 +67,27 @@ if ! [[ "$SERVICE_BLUEPRINT" =~ ^[A-Za-z0-9_-]+$ ]]; then
   exit 1
 fi
 
+if $WITH_GITHUB_SYNC; then
+  : "${GITHUB_ORG:?GITHUB_ORG is not set. It is needed with --with-github-sync}"
+  for pair in "GITHUB_ORG=$GITHUB_ORG" "GITHUB_INTEGRATION_ID=$GITHUB_INTEGRATION_ID" "SYNC_REPO=$SYNC_REPO"; do
+    if ! [[ "${pair#*=}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+      echo "${pair%%=*} must contain only letters, digits, ., - and _" >&2
+      exit 1
+    fi
+  done
+fi
+
 # The CLI reads PORT_CLIENT_ID, PORT_CLIENT_SECRET and PORT_API_URL from the environment.
 # --no-env-file stops it from also loading .env files from the current directory.
 api() { port api call "$@" --no-env-file; }
 
 # Print a definition file with the placeholders replaced.
-render() { sed "s/__SERVICE_BLUEPRINT__/${SERVICE_BLUEPRINT}/g" "$1"; }
+render() {
+  sed -e "s/__SERVICE_BLUEPRINT__/${SERVICE_BLUEPRINT}/g" \
+      -e "s/__GITHUB_ORG__/${GITHUB_ORG}/g" \
+      -e "s/__GITHUB_INTEGRATION_ID__/${GITHUB_INTEGRATION_ID}/g" \
+      -e "s/__SYNC_REPO__/${SYNC_REPO}/g" "$1"
+}
 
 exists() { api "$1" -q >/dev/null 2>&1; }
 
@@ -172,6 +203,14 @@ for f in s1_create_swarm s2_add_user_to_swarm s3_add_swarm_to_service \
   s7_log_service_owner_change s8_log_user_team_change; do
   upsert_workflow "$DEFS/workflows/${f}.json"
 done
+
+if $WITH_GITHUB_SYNC; then
+  say ""
+  say "2b. GitHub adapter workflows (Dynamic Ownership - External Sync)"
+  for f in s9_sync_service_change s9_sync_user_change; do
+    upsert_workflow "$GITHUB_SYNC_DEFS/workflows/${f}.json"
+  done
+fi
 
 if $WITH_PAGES; then
   say ""

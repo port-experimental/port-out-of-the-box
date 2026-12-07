@@ -1,0 +1,55 @@
+{
+  "identifier": "s9_sync_user_change",
+  "title": "Sync user teams to GitHub",
+  "icon": "Github",
+  "category": "Dynamic Ownership - External Sync",
+  "description": "GitHub adapter. When a user's teams change, in either direction, starts the sync-owners GitHub Actions workflow for every service owned by a team that was added or removed. The run is marked failed in Port if any membership change fails in GitHub.",
+  "allowAnyoneToViewRuns": true,
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "User teams changed",
+      "config": {
+        "type": "EVENT_TRIGGER",
+        "event": {
+          "type": "ENTITY_UPDATED",
+          "blueprintIdentifier": "_user"
+        },
+        "condition": {
+          "type": "JQ",
+          "expressions": [
+            "((.diff.before.team // []) | sort) != ((.diff.after.team // []) | sort)"
+          ],
+          "combinator": "and"
+        },
+        "published": true
+      }
+    },
+    {
+      "identifier": "sync",
+      "title": "Run the GitHub sync for the teams that changed",
+      "config": {
+        "type": "INTEGRATION_ACTION",
+        "installationId": "__GITHUB_INTEGRATION_ID__",
+        "integrationProvider": "github-ocean",
+        "integrationInvocationType": "dispatch_workflow",
+        "integrationActionExecutionProperties": {
+          "org": "__GITHUB_ORG__",
+          "repo": "__SYNC_REPO__",
+          "workflow": "sync-owners.yml",
+          "workflowInputs": {
+            "teams": "{{ (((.outputs.trigger.diff.before.team // []) - (.outputs.trigger.diff.after.team // [])) + ((.outputs.trigger.diff.after.team // []) - (.outputs.trigger.diff.before.team // []))) | join(\",\") }}",
+            "mode": "apply"
+          },
+          "reportWorkflowStatus": true
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "sync"
+    }
+  ]
+}

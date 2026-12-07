@@ -5,6 +5,14 @@
 // Only membership of owners-<repo> is changed. Teams are never created or deleted,
 // and CODEOWNERS is never touched.
 //
+// Choose what to sync with one of these:
+//   SERVICE and REPO  one service and its repository. The Port workflow that reacts to a
+//                     service's owner change uses this.
+//   TEAMS             comma separated Port team identifiers. Every service those teams own is
+//                     synced, and the repository is the service identifier with _ replaced by -.
+//                     The Port workflow that reacts to a user's team change uses this, because
+//                     one user change can reach every service the user's teams own.
+//
 // MODE=dry-run  -> report the diff only (default in the workflow)
 // MODE=apply    -> add and remove members to match the desired set
 //
@@ -24,6 +32,7 @@ const {
   SERVICE_BLUEPRINT,
   SERVICE,
   REPO,
+  TEAMS,
   MODE,
   GITHUB_STEP_SUMMARY,
 } = process.env;
@@ -73,6 +82,31 @@ async function portGet(token, path) {
   });
   if (!res.ok) fail(`Port GET ${path} failed with HTTP ${res.status}`);
   return res.json();
+}
+
+async function portPost(token, path, body) {
+  const res = await fetch(`${PORT_API}${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) fail(`Port POST ${path} failed with HTTP ${res.status}`);
+  return res.json();
+}
+
+// Identifiers of the services that any of the given teams owns.
+async function servicesOwnedBy(token, teams) {
+  const body = await portPost(
+    token,
+    `/blueprints/${encodeURIComponent(BLUEPRINT)}/entities/search`,
+    {
+      query: {
+        combinator: 'and',
+        rules: [{ property: '$team', operator: 'containsAny', value: teams }],
+      },
+    },
+  );
+  return (body.entities ?? []).map((entity) => entity.identifier);
 }
 
 async function readDesiredMembers(token, serviceId) {
@@ -201,23 +235,20 @@ async function currentTeamMembers(token, slug) {
   return members;
 }
 
-// ---------- Main ----------
+// ---------- Sync ----------
 
 function writeSummary(markdown) {
   console.log(markdown);
   if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${markdown}\n`);
 }
 
-async function main() {
-  configure();
-  const service = requireEnv('SERVICE', SERVICE);
-  const repo = requireEnv('REPO', REPO);
-  const mode = requireEnv('MODE', MODE);
-  if (mode !== 'dry-run' && mode !== 'apply') fail(`MODE must be dry-run or apply, got ${mode}`);
-
+// Syncs one service to owners-<repo>. Returns { status: 'synced' | 'skipped' }.
+// Throws when the sync cannot run or a membership change fails.
+// skipMissingTeam: report a missing GitHub team as skipped instead of failing. Used when the
+// services were found from team names, because a service need not have a GitHub team.
+async function syncService({ service, repo, mode, portAccess, token, skipMissingTeam }) {
   const slug = `owners-${repo}`;
 
-  const portAccess = await portToken();
   const { ownerTeams, desired, skipped } = await readDesiredMembers(portAccess, service);
 
   if (desired.size === 0) {
@@ -227,13 +258,17 @@ async function main() {
     );
   }
 
-  const token = await installationToken();
-
   // The team must already exist. This job never creates teams.
   try {
     await github('GET', `/orgs/${ORG}/teams/${slug}`, token);
   } catch (error) {
-    if (error.status === 404) fail(`GitHub team ${ORG}/${slug} does not exist. Create it first.`);
+    if (error.status === 404) {
+      if (skipMissingTeam) {
+        writeSummary(`## ${slug} sync (${mode})\n\n- Service: \`${service}\`\n- Skipped: GitHub team ${ORG}/${slug} does not exist.\n`);
+        return { status: 'skipped' };
+      }
+      fail(`GitHub team ${ORG}/${slug} does not exist. Create it first.`);
+    }
     throw error;
   }
 
@@ -301,8 +336,65 @@ async function main() {
 
   writeSummary(lines.join('\n'));
 
+  // Port reports the run as failed when a change did not go through.
   const failures = results.filter((r) => r.status !== 'ok');
-  if (failures.length) fail(`${failures.length} membership change(s) failed. See summary.`);
+  if (failures.length) fail(`${failures.length} membership change(s) failed for ${slug}. See summary.`);
+
+  return { status: 'synced' };
+}
+
+async function main() {
+  configure();
+  const mode = requireEnv('MODE', MODE);
+  if (mode !== 'dry-run' && mode !== 'apply') fail(`MODE must be dry-run or apply, got ${mode}`);
+
+  const service = (SERVICE ?? '').trim();
+  const repo = (REPO ?? '').trim();
+  const teams = (TEAMS ?? '')
+    .split(',')
+    .map((team) => team.trim())
+    .filter(Boolean);
+
+  const byService = Boolean(service || repo);
+  if (byService && teams.length) fail('Set SERVICE and REPO, or TEAMS. Not both.');
+  if (!byService && teams.length === 0) fail('Set SERVICE and REPO, or TEAMS.');
+
+  const portAccess = await portToken();
+
+  let targets;
+  if (byService) {
+    targets = [{ service: requireEnv('SERVICE', service), repo: requireEnv('REPO', repo) }];
+  } else {
+    // The repository name is the service identifier with _ replaced by -.
+    const services = await servicesOwnedBy(portAccess, teams);
+    targets = services.map((id) => ({ service: id, repo: id.replace(/_/g, '-') }));
+    if (targets.length === 0) {
+      writeSummary(
+        [
+          `## owners sync (${mode})`,
+          '',
+          `- Port teams: ${teams.map((t) => `\`${t}\``).join(', ')}`,
+          `- No ${BLUEPRINT} is owned by these teams. Nothing to sync.`,
+        ].join('\n'),
+      );
+      return;
+    }
+  }
+
+  const token = await installationToken();
+
+  const failures = [];
+  for (const target of targets) {
+    try {
+      await syncService({ ...target, mode, portAccess, token, skipMissingTeam: !byService });
+    } catch (error) {
+      failures.push(`${target.service}: ${error.message}`);
+      writeSummary(`## owners-${target.repo} sync (${mode})\n\n**Failed:** ${error.message}\n`);
+    }
+  }
+
+  // One failing service does not stop the others. The run still fails, so Port shows it.
+  if (failures.length) fail(`${failures.length} of ${targets.length} service(s) failed:\n${failures.join('\n')}`);
 }
 
 main().catch((error) => {

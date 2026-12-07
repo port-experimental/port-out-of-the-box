@@ -121,9 +121,11 @@ Then try the reverse on one of them. **Remove user from swarm**, **Remove swarm 
 
 Follow [sample-github-setup.md](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync).
 
-You create a second GitHub App, `ownership-sync-membership`, with Members set to read and write, install it, and keep the private key. It changes team membership. Port starts the sync through its own GitHub integration, which needs no token (3.7). Check that the integration is installed in Port. The rest of that section sets the secrets on `ownership-sync` and runs the sync once per service. The dry run for `payments_api` lists who would change on `owners-payments-api`, and the ledger and notifications runs do the same for their teams. Apply only after you have read each list.
+You create a second GitHub App, `ownership-sync-membership`, with Members set to read and write, install it, and keep the private key. It changes team membership. Port starts the sync through its own GitHub integration. That needs no token, but the integration's GitHub App needs **Actions: Read and write**, which is a different permission on a different App. Check it, as [Permissions you need](#permissions-you-need) says. Check that the integration is installed in Port. The rest of that section sets the secrets on `ownership-sync` and runs the sync once per service. The dry run for `payments_api` lists who would change on `owners-payments-api`, and the ledger and notifications runs do the same for their teams. Apply only after you have read each list.
 
-After the three applies, `owners-payments-api` and `owners-payments-ledger` contain Alice and Bob. `owners-payments-notifications` contains Alice and Carol. Alice is on all three because she is on `payments`. Bob and Carol are only on the teams for the services their swarm owns. Removing Bob from Checkout and running the sync again takes him off the API and ledger teams, and Alice stays.
+After the three applies, `owners-payments-api` and `owners-payments-ledger` contain Alice and Bob. `owners-payments-notifications` contains Alice and Carol. Alice is on all three because she is on `payments`. Bob and Carol are only on the teams for the services their swarm owns.
+
+Then let Port run the sync for you. Set `GITHUB_ORG` and run `./apply.sh --with-github-sync` from `port-config`. This adds two workflows in the category **Dynamic Ownership - External Sync**: one for a change to a service's owners, one for a change to a user's teams. Both cover additions and removals. From then on, removing Bob from Checkout in Port takes him off the API and ledger teams in GitHub, and Alice stays. The Port run shows "Workflow succeeded" with a link to the GitHub run. Section 3.7 has the details and the limits.
 
 ## Ask an agent
 
@@ -145,6 +147,7 @@ Then follow the numbered steps in gettingstarted.md, in order, starting at the s
 - If a command or API call fails, or its output is not what the guide expects, stop and report the exact error. Do not retry a write, and do not work around the failure.
 - Create only the sample entities in step 4: the two teams, the three users, and the three services. Run a self-service form only after I approve that form and the entity it targets. Before the "Last-owner guard" check, ask me to set up its test data.
 - GitHub: follow adapters/github-sync/sample-github-setup.md. Before each `gh` command that creates, changes or deletes something, show me the exact command and wait for my approval. Invite only the logins I name in `TEST_LOGINS`. Never read the GitHub App private key. Do not run the sync in apply mode unless I say so.
+- Permissions: Port's GitHub integration App needs **Actions: Read and write**, and accepting that change is mine, as an organization owner. Check it with the `gh api orgs/$GH_ORG/installations` command in section 3.7 of sample-github-setup.md. If it says `read`, tell me what to change. Do not try to change it yourself.
 - Refer to files by their relative path from this folder.
 - At the end, run the checks in "Checks" and report each result as pass, fail, or not run, with the reason for any that did not run.
 ```
@@ -154,6 +157,21 @@ Then follow the numbered steps in gettingstarted.md, in order, starting at the s
 - The GitHub organization, repositories and test users from step 1. Git and the GitHub CLI.
 - A sandbox Port organization, and a client ID and client secret. Step 2 creates these.
 - The Port CLI and `jq` for step 3.
+
+## Permissions you need
+
+Check these before you start. Most walkthrough failures come from one of them. The last two are the easy ones to miss.
+
+| Who | Permission | Why | Where |
+|---|---|---|---|
+| You, in GitHub | Owner of the test organization, and `gh` logged in with the scopes `admin:org`, `repo` and `workflow` | Creates the repositories, teams, invitations and the sync workflow | [Sample setup, section 1](adapters/github-sync/sample-github-setup.md#1-create-the-github-organization-you) |
+| The Port client you export in step 2 | Permission to change blueprints, workflows and pages. An admin client is simplest | `apply.sh` writes all three | Step 2 |
+| The Port client stored as GitHub secrets on `ownership-sync` | At least read access to the `_user`, `_team` and service entities. The walkthrough reuses the client from step 2 | The sync reads who owns what | [Sample setup, 3.4](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync) |
+| The `ownership-sync-membership` GitHub App | Organization permission **Members: Read and write**, and nothing else. Installed on the organization | Adds and removes people on the `owners-<repo>` teams | [Sample setup, 3.1](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync) |
+| **Port's GitHub integration App**, a different App whose name differs per organization (`port-identity-sync` in the sandbox this was tested in) | Repository permission **Actions: Read and write**, on `ownership-sync` or on all repositories. An organization owner must accept the permission update | Lets Port start the sync workflow. With only **Read**, the Port workflow fails with `Resource not accessible by integration`, and nothing changes in GitHub | [Sample setup, 3.7](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync) |
+| People who run the forms in Port | The Admin role, or a team listed in `REQUESTOR_TEAMS` | The forms run only for them | Step 3 |
+
+Port's GitHub integration App does not change team membership. Only the membership App does. Check the integration App's permission with the `gh api orgs/$GH_ORG/installations` command in 3.7, and read `permissions.actions`. It must say `write`.
 
 ## Inputs
 
@@ -166,7 +184,9 @@ GitHub inputs, including `GH_ORG`, `TARGET_REPOS`, `SYNC_REPO`, `TEST_LOGINS` an
 | Roles and teams that can run the forms | `Admin`, and no teams | `REQUESTOR_TEAMS`, comma separated | Step 3 |
 | Port API URL | `https://api.port.io/v1` | `PORT_API_URL`, with `/v1`. Use `https://api.us.port.io/v1` for a US organization. See step 2 | Step 3 |
 | Port client ID and secret | none | `PORT_CLIENT_ID`, `PORT_CLIENT_SECRET` | Steps 3 and 6 |
-| Port's GitHub integration ID | `github-ocean` in the sandbox | Port's Connectors page. No token needed. See 3.7 in sample-github-setup.md | Step 6 |
+| Port's GitHub integration ID | `github-ocean` in the sandbox | `GITHUB_INTEGRATION_ID`, from Port's Connectors page. No token needed, but its GitHub App needs **Actions: Read and write**. See 3.7 in sample-github-setup.md | Step 6 |
+| GitHub organization for the sync workflows | none | `GITHUB_ORG`, required with `--with-github-sync` | Step 6 |
+| Sync repository | `ownership-sync` | `SYNC_REPO` | Step 6 |
 
 ## Apply without the Port CLI
 
@@ -189,11 +209,13 @@ Run these in the sandbox. You run each form in Port, or you approve the agent to
 | Audit | Open **Ownership trail** | A row for each service change and each membership change |
 | GitHub dry run | [Sample setup, step 3.5](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync), once per service | Each diff matches that service's Port owners |
 | GitHub apply | [Sample setup, step 3.6](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync), once per service | Each `owners-<repo>` team matches its service |
+| Automatic sync, service | After `./apply.sh --with-github-sync`, run **Add swarm to service** or **Remove swarm from service** for one service. See [3.7](adapters/github-sync/sample-github-setup.md#3-create-the-github-app-and-run-the-sync) | The `Sync service owners to GitHub` run ends as successful, with a link to a `sync-owners.yml` run. That service's `owners-<repo>` team matches Port |
+| Automatic sync, user | Run **Add user to swarm** or **Remove user from swarm** for one user | The `Sync user teams to GitHub` run ends as successful. The user is added to or removed from the `owners-<repo>` team of every service that swarm owns |
 
 If an owner or a team disappears after a form runs, stop. Leave the GitHub sync in dry-run. Compare the entity with its row on Ownership trail, and report it.
 
 ## Remove the sandbox
 
 1. **GitHub.** Follow [sample-github-setup.md](adapters/github-sync/sample-github-setup.md#clean-up).
-2. **Port CLI.** The CLI folder has no remove command. Delete the eight workflows, the four pages, and the `ownership_change` blueprint in Port. Deleting `ownership_change` deletes its audit rows.
+2. **Port CLI.** The CLI folder has no remove command. Delete the eight workflows, the two External Sync workflows if you applied them, the four pages, and the `ownership_change` blueprint in Port. Deleting `ownership_change` deletes its audit rows.
 3. **Sample data.** The swarms, the sample users, and the three services stay in the catalog. Delete them in Port when you are done with the sandbox.
