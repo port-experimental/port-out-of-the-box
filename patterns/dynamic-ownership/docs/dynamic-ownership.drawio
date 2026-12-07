@@ -78,19 +78,19 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="d_l3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fffaf5;strokeColor=#d79b00;strokeWidth=1;" value="" vertex="1">
-          <mxGeometry height="215" width="1480" x="20" y="830" as="geometry" />
+          <mxGeometry height="215" width="1480" x="20" y="850" as="geometry" />
         </mxCell>
         <mxCell id="d_l3_lbl" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#9a6700;fontStyle=1;" value="4. GITHUB (access follows Port)" vertex="1">
-          <mxGeometry height="22" width="900" x="30" y="835" as="geometry" />
+          <mxGeometry height="22" width="900" x="30" y="855" as="geometry" />
         </mxCell>
         <mxCell id="d_co" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;CODEOWNERS&lt;/b&gt;&lt;br&gt;* @org/owners-{repo}&lt;br&gt;Never edited. It always points at the same GitHub team&lt;br&gt;&lt;br&gt;&lt;i&gt;Static&lt;/i&gt;" vertex="1">
-          <mxGeometry height="140" width="280" x="50" y="880" as="geometry" />
+          <mxGeometry height="140" width="280" x="50" y="900" as="geometry" />
         </mxCell>
         <mxCell id="d_ghteam" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;GitHub team owners-{repo}&lt;/b&gt;&lt;br&gt;Who is in this team decides who can review and push&lt;br&gt;&lt;br&gt;&lt;i&gt;Dynamic: membership follows Port&lt;/i&gt;" vertex="1">
-          <mxGeometry height="140" width="300" x="440" y="880" as="geometry" />
+          <mxGeometry height="140" width="300" x="440" y="900" as="geometry" />
         </mxCell>
         <mxCell id="d_sync" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;7. ownership-sync&lt;/b&gt; (GitHub Action)&lt;br&gt;For each service: collect the members of its owning teams, take their github_login, and make owners-{repo} contain exactly those people. Fails if a swarm&#39;s parent team is not an owner&lt;br&gt;&lt;b&gt;Run by:&lt;/b&gt; workflows 5 and 6, or by hand from the Actions tab. Can also run on a schedule" vertex="1">
-          <mxGeometry height="140" width="540" x="900" y="880" as="geometry" />
+          <mxGeometry height="140" width="540" x="900" y="900" as="geometry" />
         </mxCell>
         <mxCell id="d_e_co" edge="1" parent="1" source="d_co" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" target="d_ghteam" value="points at">
           <mxGeometry relative="1" as="geometry" />
@@ -99,19 +99,19 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="d_lx" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#faf6fc;strokeColor=#9673a6;strokeWidth=1;" value="" vertex="1">
-          <mxGeometry height="170" width="1480" x="20" y="640" as="geometry" />
+          <mxGeometry height="190" width="1480" x="20" y="640" as="geometry" />
         </mxCell>
         <mxCell id="d_lx_lbl" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#6c4a8a;fontStyle=1;" value="3. EXTERNAL SYNC (Port workflows, category &quot;Dynamic Ownership - External Sync&quot;): start the GitHub sync when a team list changes, by any cause" vertex="1">
           <mxGeometry height="22" width="1400" x="30" y="645" as="geometry" />
         </mxCell>
         <mxCell id="d_x_note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#ffffff;strokeColor=#666666;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;The only GitHub-specific part in Port&lt;/b&gt;&lt;br&gt;For ServiceNow or Okta, replace these two workflows with ones that call that system. The forms above stay as they are.&lt;br&gt;&lt;b&gt;Needs:&lt;/b&gt; Port&#39;s GitHub integration, whose App has Actions: Read and write" vertex="1">
-          <mxGeometry height="125" width="400" x="50" y="680" as="geometry" />
+          <mxGeometry height="125" width="400" x="50" y="685" as="geometry" />
         </mxCell>
         <mxCell id="d_x1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;5. Sync service owners to GitHub&lt;/b&gt; (event)&lt;br&gt;&lt;b&gt;Runs when:&lt;/b&gt; a service&#39;s owning teams change, adds or removals&lt;br&gt;&lt;b&gt;Starts:&lt;/b&gt; sync-owners.yml for that service, in apply mode&lt;br&gt;Waits for the GitHub run and shows its result" vertex="1">
-          <mxGeometry height="125" width="450" x="490" y="680" as="geometry" />
+          <mxGeometry height="125" width="450" x="490" y="685" as="geometry" />
         </mxCell>
         <mxCell id="d_x2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;6. Sync user teams to GitHub&lt;/b&gt; (event)&lt;br&gt;&lt;b&gt;Runs when:&lt;/b&gt; a user&#39;s teams change, adds or removals&lt;br&gt;&lt;b&gt;Starts:&lt;/b&gt; sync-owners.yml with the teams that changed. The sync finds every service those teams own&lt;br&gt;Waits for the GitHub run and shows its result" vertex="1">
-          <mxGeometry height="125" width="500" x="980" y="680" as="geometry" />
+          <mxGeometry height="125" width="500" x="980" y="685" as="geometry" />
         </mxCell>
         <mxCell id="d_e_x1" edge="1" parent="1" source="d_x1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;dashed=1;exitX=0.95;exitY=1;exitDx=0;exitDy=0;entryX=0.0315;entryY=0;entryDx=0;entryDy=0;" target="d_sync" value="starts">
           <mxGeometry relative="1" as="geometry" />
@@ -129,22 +129,22 @@
           <mxGeometry height="200" width="260" x="1520" y="380" as="geometry" />
         </mxCell>
         <mxCell id="d_ex_lbl" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#333333;fontStyle=1;" value="WORKED EXAMPLE: a new Payments swarm gets access to payments-api" vertex="1">
-          <mxGeometry height="22" width="900" x="20" y="1065" as="geometry" />
+          <mxGeometry height="22" width="900" x="20" y="1085" as="geometry" />
         </mxCell>
         <mxCell id="d_s1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;1. Create the swarm&lt;/b&gt;&lt;br&gt;Payments swarm 2027Q1, parent: Payments" vertex="1">
-          <mxGeometry height="95" width="270" x="20" y="1095" as="geometry" />
+          <mxGeometry height="95" width="270" x="20" y="1115" as="geometry" />
         </mxCell>
         <mxCell id="d_s2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;2. Add members&lt;/b&gt;&lt;br&gt;Run s2_add_user_to_swarm for each member (1..n swarms at once)" vertex="1">
-          <mxGeometry height="95" width="270" x="320" y="1095" as="geometry" />
+          <mxGeometry height="95" width="270" x="320" y="1115" as="geometry" />
         </mxCell>
         <mxCell id="d_s3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;3. Link to the service&lt;/b&gt;&lt;br&gt;Run s3_add_swarm_to_service for payments_api and the swarm" vertex="1">
-          <mxGeometry height="95" width="270" x="620" y="1095" as="geometry" />
+          <mxGeometry height="95" width="270" x="620" y="1115" as="geometry" />
         </mxCell>
         <mxCell id="d_s4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;4. Owners &amp;amp; log update&lt;/b&gt;&lt;br&gt;The swarm and its parent are appended to payments_api owners; ownership_change logs it" vertex="1">
-          <mxGeometry height="95" width="270" x="920" y="1095" as="geometry" />
+          <mxGeometry height="95" width="270" x="920" y="1115" as="geometry" />
         </mxCell>
         <mxCell id="d_s5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;" value="&lt;b&gt;5. GitHub follows&lt;/b&gt;&lt;br&gt;The swarm&#39;s members join owners-payments-api. CODEOWNERS is untouched" vertex="1">
-          <mxGeometry height="95" width="270" x="1220" y="1095" as="geometry" />
+          <mxGeometry height="95" width="270" x="1220" y="1115" as="geometry" />
         </mxCell>
         <mxCell id="d_e_d_s1d_s2" edge="1" parent="1" source="d_s1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" target="d_s2" value="">
           <mxGeometry relative="1" as="geometry" />
