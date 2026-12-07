@@ -3,7 +3,7 @@
   "title": "Log user team change",
   "icon": "Checklist",
   "category": "Dynamic Ownership Trail",
-  "description": "Writes an ownership_change record whenever a user's teams change.",
+  "description": "Writes an ownership_change record whenever a user's teams change. changed_by is the person who started the run that changed the teams.",
   "allowAnyoneToViewRuns": true,
   "nodes": [
     {
@@ -26,6 +26,20 @@
       }
     },
     {
+      "identifier": "find_run",
+      "title": "Read the run that made the change",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/workflows/runs/{{ .outputs.trigger.trigger.by.runId // \"none\" }}",
+        "method": "GET",
+        "onFailure": "continue",
+        "timeoutMinutes": 60
+      },
+      "variables": {
+        "run_creator": "{{ .result.response.data.workflowRun.createdBy // null }}"
+      }
+    },
+    {
       "identifier": "record",
       "title": "Record ownership change",
       "config": {
@@ -40,7 +54,7 @@
             "entity": "{{ .outputs.trigger.diff.after.identifier }}",
             "source": "workflow",
             "changed_at": "{{ now | todateiso8601 }}",
-            "changed_by": "{{ .outputs.trigger.diff.after.updatedBy }}",
+            "changed_by": "{{ .outputs.find_run.run_creator // .outputs.trigger.diff.after.updatedBy }}",
             "change_type": "membership",
             "entity_type": "user"
           }
@@ -53,6 +67,10 @@
   "connections": [
     {
       "sourceIdentifier": "trigger",
+      "targetIdentifier": "find_run"
+    },
+    {
+      "sourceIdentifier": "find_run",
       "targetIdentifier": "record"
     }
   ]
