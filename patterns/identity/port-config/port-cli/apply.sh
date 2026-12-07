@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 #
-# Adds the identity pattern's relations and mirror property to Port's built-in
-# _team and _user blueprints, using the Port CLI.
+# Adds the identity pattern's relation to Port's built-in _team blueprint, using the
+# Port CLI, after checking that the GitHub integration's pieces are in place.
+#
+# _user needs no change. The GitHub integration adds the git_hub_user relation (and the
+# git_hub_username mirror property) to _user itself. This script only checks that they exist.
 #
 # It is merge-only: existing properties, relations and mirror properties are kept.
 # It is safe to run more than once.
@@ -57,6 +60,15 @@ for blueprint in githubUser githubTeam; do
   fi
 done
 
+# The GitHub integration adds this relation to _user. The mapping in
+# ../definitions/integrations/github-mapping.yaml sets it. Do not add a second one.
+USER_RELATION="git_hub_user"
+if [ "$(api "/blueprints/_user" --unwrap blueprint | jq -r --arg r "$USER_RELATION" '.relations | has($r)')" != "true" ]; then
+  say "Blueprint '_user' has no '${USER_RELATION}' relation. The GitHub integration adds it on install." >&2
+  say "Check the integration version and the relation name on _user, then update github-mapping.yaml to match." >&2
+  exit 1
+fi
+
 # Names of what a definition file adds, for the dry-run output.
 additions_summary() {
   jq -r '[((.schema.properties // {}) | keys[]), (.relations // {} | keys[]), (.mirrorProperties // {} | keys[])] | join(", ")' "$1"
@@ -88,8 +100,8 @@ $DRY_RUN && say "Dry run: nothing will be changed"
 
 say ""
 say "Blueprints"
+say "  _user already has '${USER_RELATION}'. Nothing to add."
 merge_blueprint "_team" "$DEFS/blueprints/team.json"
-merge_blueprint "_user" "$DEFS/blueprints/user.json"
 
 say ""
 say "Done. The GitHub mapping is not applied by this script. See GUIDE.md step 4."
