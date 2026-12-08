@@ -56,6 +56,6 @@ The `github_login` property is used by the sample GitHub adapter. An adapter for
 | Page | Shows |
 |---|---|
 | Org Structure | People and their teams, services and owners, teams by kind |
-| My Team | The signed-in user's teammates, and the services their teams own |
+| My Team | The teammates of the viewer's teams, and the services those teams own. A page filter selects the viewer's teams, and the viewer can change it |
 | Management | People in no team and services with no owner |
 | Ownership trail | All ownership changes, service owner changes, and team membership changes |

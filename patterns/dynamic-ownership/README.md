@@ -195,13 +195,18 @@ These rules are built into the design. Keep them when you change the pattern.
 - **The GitHub sync starts only when a `team` list changes.** Two optional Port workflows start it, one for a service change and one for a user change. Deleting a user or a service does not start it, and there is no schedule.
 - **No approval step.** Anyone who can run the forms can change ownership. Port workflows support approval nodes, so one can be added in front of `s3_add_swarm_to_service`.
 - **The example adapter reads all users and teams in one call each.** Very large catalogs need pagination added to the script.
-- **Dashboards are optional.** They are created through the API, so test them in a sandbox organization first.
-- **Not yet verified end to end:**
-  - `s1_create_swarm`, `s2_add_user_to_swarm` and `s3_add_swarm_to_service` have each run once in a live sandbox organization, with one swarm, one user and one service. The result matched what steps 1, 3 and 4 describe. `s4_remove_user_from_swarm`, `s5_remove_swarm_from_service` and `s6_retire_swarm` have not been run live.
-  - The Port CLI script has only been dry-run against a live organization. The three workflows above were created from the same definition files by hand, one at a time, and not by running the script.
-  - The audit workflows have not been seen firing in a live organization.
-  - The example adapter has not been re-run against GitHub since its script was parameterized.
-  - The pattern adds `user` to the allowed `entity_type` values of `ownership_change`. The test organization only allowed `service` and `team`.
+- **Dashboards are optional.** `apply.sh --with-pages` creates them. In a sandbox organization, all four exist and their widgets read back as designed. We have not looked at them with real data.
+- **Tested in a sandbox organization:**
+  - All six forms have run live, with one swarm, one user and one service at a time. The removal forms and the last-owner guard were run after the adds.
+  - The audit workflows have fired. The user and service changes we checked each wrote an `ownership_change` row.
+  - The GitHub sync has run in both directions, for service and user changes, in dry-run and apply mode. Its refusal for a swarm owner without its parent team has been seen live.
+  - The Port CLI script has been run for real without flags and with `--with-pages`. `--with-github-sync` has only been dry-run through the script.
+- **Not yet tested:**
+  - Retired swarms dropping out of the form pickers. The filter says so, but we have not checked it in the UI.
+  - Deleting a user or a service. Nothing is synced in that case.
+  - Two changes close together, and the race described above.
+  - Large catalogs.
+- **The pattern adds `user` to the allowed `entity_type` values of `ownership_change`.** Some organizations allow only `service` and `team` by default. Without `user`, the audit rows for user changes fail to write.
 
 ## Where to go next
 
