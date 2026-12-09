@@ -54,6 +54,45 @@ SDK, starts a run with `POST /v1/workflows/{id}/runs`, and polls
 `GET /v1/workflows/runs/{id}`. Never put a client secret in widget code: it ships to the
 browser.
 
+### How the data gets from the widget to the workflow
+
+![How the widget starts a Port workflow](docs/images/data-flow.svg)
+
+The widget never talks to the workflow directly. It sends the form values to Port's API,
+and the workflow's trigger node hands them on to the rest of the run:
+
+1. **The widget collects the values.** The service, the change, the selected tenants and
+   the notes are gathered into one object. The tenant picker's selection becomes a plain
+   list of strings, such as `["preprod-CAC", "preprod-EUS"]`.
+2. **The widget calls Port's API.** `startRun` in [`widget/src/api.ts`](widget/src/api.ts)
+   sends `POST /v1/workflows/demo_multi_tenant_change/runs?trigger_node=trigger` with the
+   header `Authorization: Bearer <token>` and the body
+   `{ "inputs": { "service": "...", "change": "...", "targets": [...], "notes": "..." } }`.
+   The workflow identifier is set in [`widget/src/config.ts`](widget/src/config.ts), which
+   is why it must match exactly.
+3. **The trigger node defines what is accepted.** In
+   [`port-config/workflow.json`](port-config/workflow.json) the `trigger` node declares the
+   inputs (`service`, `change`, `targets`, `notes`), and Port validates the request
+   against them. The widget supplies the same values the built-in form would.
+4. **Later nodes read the values from the trigger.** The `summarise` node refers to them
+   as `{{ .outputs.trigger.service }}`, `{{ .outputs.trigger.targets | join(", ") }}` and
+   so on.
+5. **The widget follows the run.** The POST returns a run identifier. The widget polls
+   `GET /v1/workflows/runs/{id}` and shows the status until the run finishes.
+
+The call is made with the signed-in user's token, so the trigger node's permissions
+apply. The run page showed the signed-in user as "Triggered by" in the one organization
+this was tested in, so check that in yours.
+
+**The widget can be written in any front-end stack.** It runs in the browser, so what
+matters is that it builds to a static bundle (HTML, JavaScript or WebAssembly), not which
+language you wrote it in. React, Vue, Svelte, plain JavaScript or a language that compiles
+to WebAssembly should all work, as long as the result is a single HTML file that does the
+same `postMessage` handshake and API calls. Server-side code cannot run inside the
+iframe. This workshop only uses React and TypeScript. Other stacks, the bundle size limit,
+and which outside hosts a widget may call (browser CORS rules and Port's iframe
+restrictions) are not tested here.
+
 **There is a lifecycle, so a widget cannot change Port behind your back.** An admin
 uploads the widget, which registers it as a *plugin*, and then places it on a page. It
 runs only where it was put, inside its own frame.
