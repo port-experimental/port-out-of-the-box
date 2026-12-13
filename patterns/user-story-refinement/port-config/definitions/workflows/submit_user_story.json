@@ -1,0 +1,195 @@
+{
+  "allowAnyoneToViewRuns": true,
+  "category": "User Stories",
+  "connections": [
+    {
+      "description": null,
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "save_request"
+    }
+  ],
+  "description": "Tell us what you want to be able to do. Only the first question is required; each answer you add saves time in refinement.",
+  "icon": "Message",
+  "identifier": "submit_user_story",
+  "nodes": [
+    {
+      "config": {
+        "contexts": [
+          {
+            "blueprintIdentifier": "user_story_request",
+            "on": "CREATE_ENTITY"
+          }
+        ],
+        "permissions": {
+          "roles": [
+            "Member",
+            "Admin"
+          ]
+        },
+        "published": true,
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "order": [
+            "request",
+            "title",
+            "role",
+            "today",
+            "desired_outcome",
+            "success_signal",
+            "frequency",
+            "time_each",
+            "people_affected",
+            "impact",
+            "source_ref",
+            "requester"
+          ],
+          "properties": {
+            "desired_outcome": {
+              "description": "The result for that person, not the solution. Example: I have a database the same day.",
+              "format": "markdown",
+              "title": "What changes once it's done?",
+              "type": "string"
+            },
+            "frequency": {
+              "enum": [
+                "Several times a day",
+                "Daily",
+                "Weekly",
+                "Monthly",
+                "Quarterly or less"
+              ],
+              "title": "How often does one person run into this?",
+              "type": "string"
+            },
+            "impact": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "enumColors": {
+                "high": "green",
+                "low": "lightGray",
+                "medium": "yellow"
+              },
+              "title": "How much would this help?",
+              "type": "string"
+            },
+            "people_affected": {
+              "enum": [
+                "1 to 10",
+                "11 to 50",
+                "51 to 200",
+                "201 to 1,000",
+                "Over 1,000"
+              ],
+              "title": "How many people run into this?",
+              "type": "string"
+            },
+            "request": {
+              "description": "In your own words. Example: I want to spin up a staging database without opening a ticket.",
+              "format": "markdown",
+              "title": "What do you want to be able to do?",
+              "type": "string"
+            },
+            "requester": {
+              "default": {
+                "jqQuery": ".user.email"
+              },
+              "description": "Defaults to you. Pick someone else to ask on their behalf.",
+              "format": "user",
+              "title": "Requested by",
+              "type": "string"
+            },
+            "role": {
+              "description": "A role, not a name. Example: Application developers",
+              "title": "Who runs into this?",
+              "type": "string"
+            },
+            "source_ref": {
+              "description": "Optional link to a ticket, thread, or call notes",
+              "title": "Source",
+              "type": "string"
+            },
+            "success_signal": {
+              "description": "A sign or number. Example: Tickets for staging databases drop to zero.",
+              "title": "How would we know it worked?",
+              "type": "string"
+            },
+            "time_each": {
+              "enum": [
+                "Under 15 minutes",
+                "15 to 60 minutes",
+                "1 to 4 hours",
+                "4 hours to 1 day",
+                "More than 1 day"
+              ],
+              "title": "How much hands-on time does it take each time?",
+              "type": "string"
+            },
+            "title": {
+              "description": "Optional. Example: Self-service staging databases",
+              "title": "Short title",
+              "type": "string"
+            },
+            "today": {
+              "description": "The steps, tools, and waits. Example: I open a ticket and wait about a week.",
+              "format": "markdown",
+              "title": "How does it work today?",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "trigger",
+      "links": [],
+      "testOutputs": null,
+      "title": null,
+      "uid": "wfn_5TKy8tqYVTcPTwTS",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "blueprintIdentifier": "user_story_request",
+        "mapping": {
+          "identifier": "{{ \"req-\" + (.workflowRun.identifier | split(\"_\")[1] | ascii_downcase) }}",
+          "properties": {
+            "desired_outcome": "{{ (.outputs.trigger.desired_outcome // \"\") | if . == \"\" then null else . end }}",
+            "frequency": "{{ (.outputs.trigger.frequency // \"\") | if . == \"\" then null else . end }}",
+            "impact": "{{ (.outputs.trigger.impact // \"\") | if . == \"\" then null else . end }}",
+            "people_affected": "{{ (.outputs.trigger.people_affected // \"\") | if . == \"\" then null else . end }}",
+            "request": "{{ .outputs.trigger.request }}",
+            "role": "{{ (.outputs.trigger.role // \"\") | if . == \"\" then null else . end }}",
+            "source_ref": "{{ (.outputs.trigger.source_ref // \"\") | if . == \"\" then null else . end }}",
+            "success_signal": "{{ (.outputs.trigger.success_signal // \"\") | if . == \"\" then null else . end }}",
+            "time_each": "{{ (.outputs.trigger.time_each // \"\") | if . == \"\" then null else . end }}",
+            "today": "{{ (.outputs.trigger.today // \"\") | if . == \"\" then null else . end }}"
+          },
+          "relations": {
+            "requester": "{{ (.outputs.trigger.requester // \"\") | if . == \"\" then .workflowRun.trigger.by.email else . end }}"
+          },
+          "title": "{{ if (.outputs.trigger.title // \"\") != \"\" then .outputs.trigger.title else (.outputs.trigger.request | split(\"\\n\")[0] | .[0:80]) end }}"
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60,
+        "type": "UPSERT_ENTITY"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "save_request",
+      "links": [],
+      "testOutputs": null,
+      "title": "Save the request",
+      "uid": "wfn_CzR7mVp6viCwVgCf",
+      "variables": {},
+      "verbose": false
+    }
+  ],
+  "title": "Submit User Story Request"
+}

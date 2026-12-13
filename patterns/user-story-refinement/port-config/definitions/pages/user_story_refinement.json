@@ -1,0 +1,256 @@
+{
+  "description": "Submit requests, refine them into measurable stories.",
+  "icon": "Bulb",
+  "identifier": "user_story_refinement",
+  "protected": false,
+  "section": "software_catalog",
+  "showInSidebar": true,
+  "title": "User Story Refinement",
+  "type": "dashboard",
+  "visibility": "org",
+  "widgets": [
+    {
+      "id": "dashboard-widget-root",
+      "layout": [
+        {
+          "columns": [
+            {
+              "id": "refinerAgent",
+              "size": 8
+            },
+            {
+              "id": "storyWorkflows",
+              "size": 4
+            }
+          ],
+          "height": 856
+        },
+        {
+          "columns": [
+            {
+              "id": "waitingRequests",
+              "size": 12
+            }
+          ],
+          "height": 420
+        },
+        {
+          "columns": [
+            {
+              "id": "refinedStories",
+              "size": 12
+            }
+          ],
+          "height": 500
+        },
+        {
+          "columns": [
+            {
+              "id": "quadrantPie",
+              "size": 6
+            },
+            {
+              "id": "qualityBar",
+              "size": 6
+            }
+          ],
+          "height": 420
+        }
+      ],
+      "type": "dashboard-widget",
+      "widgets": [
+        {
+          "agentIdentifier": "user_story_refiner",
+          "description": "Tell me your user story, or pick a waiting request. About 15 questions, 10 to 15 minutes.",
+          "id": "refinerAgent",
+          "title": "User Story Refiner (start here)",
+          "type": "ai-agent",
+          "useMCP": false
+        },
+        {
+          "description": "Submit a request without chatting.",
+          "id": "storyWorkflows",
+          "items": [
+            {
+              "triggerIdentifier": "trigger",
+              "workflowIdentifier": "submit_user_story"
+            }
+          ],
+          "title": "Related Actions",
+          "type": "workflow-card-widget"
+        },
+        {
+          "blueprint": "user_story_request",
+          "blueprintConfig": {
+            "user_story_request": {
+              "propertiesSettings": {
+                "order": [
+                  "$title",
+                  "requester",
+                  "user_story_request_readiness",
+                  "people_affected",
+                  "$createdAt"
+                ],
+                "shown": [
+                  "$title",
+                  "requester",
+                  "user_story_request_readiness",
+                  "people_affected",
+                  "$createdAt"
+                ]
+              },
+              "sortSettings": {
+                "sortBy": [
+                  {
+                    "order": "asc",
+                    "property": "$createdAt"
+                  }
+                ]
+              }
+            }
+          },
+          "dataset": {
+            "combinator": "and",
+            "rules": [
+              {
+                "operator": "=",
+                "property": "refinement_status",
+                "value": "waiting"
+              }
+            ]
+          },
+          "description": "Requests not yet linked to a story. Readiness shows how much refinement each one needs.",
+          "displayMode": "widget",
+          "emptyStateText": "No requests waiting.",
+          "id": "waitingRequests",
+          "title": "Requests Awaiting Refinement",
+          "type": "table-entities-explorer"
+        },
+        {
+          "blueprint": "user_story_refined",
+          "blueprintConfig": {
+            "user_story_refined": {
+              "propertiesSettings": {
+                "order": [
+                  "$title",
+                  "status",
+                  "user_story_quality",
+                  "requester_count",
+                  "request_count",
+                  "value_per_year",
+                  "impact",
+                  "effort",
+                  "quadrant"
+                ],
+                "shown": [
+                  "$title",
+                  "status",
+                  "user_story_quality",
+                  "requester_count",
+                  "request_count",
+                  "value_per_year",
+                  "impact",
+                  "effort",
+                  "quadrant"
+                ]
+              },
+              "sortSettings": {
+                "sortBy": [
+                  {
+                    "order": "desc",
+                    "property": "requester_count"
+                  }
+                ]
+              }
+            }
+          },
+          "dataset": {
+            "combinator": "and",
+            "rules": []
+          },
+          "description": "Refined stories with their demand, value, and priority.",
+          "displayMode": "widget",
+          "emptyStateText": "No stories yet. Ask the refiner to start with a waiting request.",
+          "id": "refinedStories",
+          "title": "Refined User Stories",
+          "type": "table-entities-explorer"
+        },
+        {
+          "blueprint": "user_story_refined",
+          "dataset": {
+            "combinator": "and",
+            "rules": []
+          },
+          "description": "Quick wins, big bets, nice-to-haves, and resource drainers.",
+          "emptyStateText": "No prioritized stories yet.",
+          "id": "quadrantPie",
+          "property": "calculation-property#quadrant",
+          "segmentTableViewConfig": {
+            "user_story_refined": {
+              "filterSettings": {
+                "filterBy": {
+                  "combinator": "and",
+                  "rules": []
+                }
+              },
+              "groupSettings": {
+                "groupBy": []
+              },
+              "propertiesSettings": {
+                "hidden": [
+                  "$identifier",
+                  "$createdAt",
+                  "$updatedAt"
+                ],
+                "order": []
+              },
+              "sortSettings": {
+                "sortBy": []
+              }
+            }
+          },
+          "title": "Impact and Effort Matrix",
+          "type": "entities-pie-chart"
+        },
+        {
+          "blueprint": "user_story_refined",
+          "dataset": {
+            "combinator": "and",
+            "rules": []
+          },
+          "description": "Stories by quality level: Draft, Basic, Refined.",
+          "emptyStateText": "No stories yet.",
+          "id": "qualityBar",
+          "property": "scorecard#user_story_quality",
+          "segmentTableViewConfig": {
+            "user_story_refined": {
+              "filterSettings": {
+                "filterBy": {
+                  "combinator": "and",
+                  "rules": []
+                }
+              },
+              "groupSettings": {
+                "groupBy": []
+              },
+              "propertiesSettings": {
+                "hidden": [
+                  "$identifier",
+                  "$createdAt",
+                  "$updatedAt"
+                ],
+                "order": []
+              },
+              "sortSettings": {
+                "sortBy": []
+              }
+            }
+          },
+          "title": "Story Quality",
+          "type": "bar-chart"
+        }
+      ]
+    }
+  ],
+  "parent": "user_stories"
+}

@@ -1,0 +1,30 @@
+# Answer ranges for interview and submission form. Return estimate uses midpoints, marked estimated.
+# Keys match enum values on user_story_request and user_story_refined.
+
+frequency:            # times a year one person runs into this
+  Several times a day: 750
+  Daily: 250
+  Weekly: 50
+  Monthly: 12
+  Quarterly or less: 3
+
+time_each:            # hands-on hours each time
+  Under 15 minutes: 0.15
+  15 to 60 minutes: 0.6
+  1 to 4 hours: 2.5
+  4 hours to 1 day: 6
+  More than 1 day: 16
+
+people_affected:      # people who run into it
+  1 to 10: 5
+  11 to 50: 30
+  51 to 200: 125
+  201 to 1,000: 600
+  Over 1,000: 1500
+
+wait_time:            # calendar days of waiting
+  Under 1 hour: 0.03
+  Same day: 0.5
+  1 to 3 days: 2
+  4 to 10 days: 7
+  More than 2 weeks: 20

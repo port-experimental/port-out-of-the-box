@@ -1,0 +1,5 @@
+# ROI overrides. Copy only lines to change from references/roi-defaults.yaml,
+# each with its source.
+last_verified: YYYY-MM-DD
+
+# engineer_hourly_cost: 120   # finance team's loaded rate, <date>
