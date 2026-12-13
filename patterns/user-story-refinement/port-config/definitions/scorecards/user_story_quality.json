@@ -1,0 +1,162 @@
+{
+  "blueprintIdentifier": "user_story_refined",
+  "identifier": "user_story_quality",
+  "levels": [
+    {
+      "color": "lightGray",
+      "title": "Draft"
+    },
+    {
+      "color": "yellow",
+      "title": "Basic"
+    },
+    {
+      "color": "blue",
+      "title": "Refined"
+    }
+  ],
+  "rules": [
+    {
+      "description": "Says how it works today and what changes",
+      "identifier": "has_before_after",
+      "level": "Refined",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "before"
+          },
+          {
+            "operator": "isNotEmpty",
+            "property": "after"
+          }
+        ]
+      },
+      "title": "Before and after"
+    },
+    {
+      "description": "Names who it helps",
+      "identifier": "has_role",
+      "level": "Basic",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "role"
+          }
+        ]
+      },
+      "title": "Role named"
+    },
+    {
+      "description": "Has a metric, baseline, and target",
+      "identifier": "has_measure",
+      "level": "Refined",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "metric"
+          },
+          {
+            "operator": "isNotEmpty",
+            "property": "baseline"
+          },
+          {
+            "operator": "isNotEmpty",
+            "property": "target"
+          }
+        ]
+      },
+      "title": "Measurable"
+    },
+    {
+      "description": "Has an in order to, as a, I want statement",
+      "identifier": "has_statement",
+      "level": "Basic",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "story_statement"
+          }
+        ]
+      },
+      "title": "Statement written"
+    },
+    {
+      "description": "The requester confirmed the story",
+      "identifier": "is_refined",
+      "level": "Refined",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "=",
+            "property": "status",
+            "value": "refined"
+          }
+        ]
+      },
+      "title": "Confirmed"
+    },
+    {
+      "description": "Has the story written in Gherkin",
+      "identifier": "has_gherkin",
+      "level": "Refined",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "story_gherkin"
+          }
+        ]
+      },
+      "title": "Acceptance criteria"
+    },
+    {
+      "description": "Has hours saved and its basis",
+      "identifier": "has_return",
+      "level": "Refined",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "hours_per_year"
+          },
+          {
+            "operator": "isNotEmpty",
+            "property": "numbers_basis"
+          }
+        ]
+      },
+      "title": "Return estimated"
+    },
+    {
+      "description": "Has impact and effort",
+      "identifier": "has_priority",
+      "level": "Refined",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "impact"
+          },
+          {
+            "operator": "isNotEmpty",
+            "property": "effort"
+          }
+        ]
+      },
+      "title": "Prioritized"
+    }
+  ],
+  "title": "Story Quality"
+}

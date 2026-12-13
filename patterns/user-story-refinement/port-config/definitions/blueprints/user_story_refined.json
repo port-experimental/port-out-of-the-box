@@ -1,0 +1,285 @@
+{
+  "aggregationProperties": {
+    "request_count": {
+      "calculationSpec": {
+        "calculationBy": "entities",
+        "func": "count"
+      },
+      "description": "Requests linked to this story",
+      "pathFilter": [
+        {
+          "fromBlueprint": "user_story_request",
+          "path": [
+            "user_stories"
+          ]
+        }
+      ],
+      "target": "user_story_request",
+      "title": "User Story Requests",
+      "type": "number"
+    }
+  },
+  "calculationProperties": {
+    "quadrant": {
+      "calculation": "if (.properties.impact == \"high\") and (.properties.effort == \"S\" or .properties.effort == \"M\") then \"quick-win\" elif (.properties.impact == \"high\") and (.properties.effort == \"L\" or .properties.effort == \"XL\") then \"big-bet\" elif (.properties.impact == \"medium\" or .properties.impact == \"low\") and (.properties.effort == \"S\" or .properties.effort == \"M\") then \"nice-to-have\" elif (.properties.impact == \"medium\" or .properties.impact == \"low\") and (.properties.effort == \"L\" or .properties.effort == \"XL\") then \"resource-drainer\" else null end",
+      "colorized": true,
+      "colors": {
+        "big-bet": "purple",
+        "nice-to-have": "blue",
+        "quick-win": "green",
+        "resource-drainer": "red"
+      },
+      "description": "Place on the impact and effort matrix",
+      "title": "Quadrant",
+      "type": "string"
+    },
+    "refined_story": {
+      "calculation": "[\n  \"## Before\",\n  ([\n    (if .properties.role then \"**Who:** \" + .properties.role else empty end),\n    (if .properties.people_affected then \"**People affected:** \" + .properties.people_affected else empty end),\n    (if .properties.frequency then \"**How often:** \" + .properties.frequency else empty end),\n    (if .properties.time_each then \"**Hands-on time each time:** \" + .properties.time_each else empty end),\n    (if .properties.wait_time then \"**Wait today:** \" + .properties.wait_time else empty end),\n    (if ((.properties.pain_type // []) | length) > 0 then \"**Pain:** \" + (.properties.pain_type | join(\", \")) else empty end)\n  ] | join(\"  \\n\")),\n  (.properties.before // \"Not stated yet.\"),\n  \"## After\",\n  (.properties.after // \"Not stated yet.\"),\n  (if .properties.proposed_solution then \"**Proposed solution:** \" + .properties.proposed_solution else empty end),\n  \"## Measure\",\n  ([\n    \"**Metric:** \" + (.properties.metric // \"not set\"),\n    (if .properties.evidence_source then \"**Source:** \" + .properties.evidence_source else empty end),\n    \"**Baseline:** \" + (.properties.baseline // \"not set\"),\n    \"**Target:** \" + (.properties.target // \"not set\")\n  ] | join(\"  \\n\")),\n  \"## Return\",\n  ([\n    (if .properties.hours_per_year then \"**Hours a year:** about \" + (.properties.hours_per_year | floor | tostring | [scan(\".\")] | reverse | [range(0; length; 3) as $i | .[$i:$i+3] | reverse | join(\"\")] | reverse | join(\",\")) else empty end),\n    (if .properties.value_per_year then \"**Value a year:** about $\" + (.properties.value_per_year | floor | tostring | [scan(\".\")] | reverse | [range(0; length; 3) as $i | .[$i:$i+3] | reverse | join(\"\")] | reverse | join(\",\")) else empty end),\n    (if .properties.weeks_saved_per_year then \"**Weeks of waiting removed a year:** about \" + (.properties.weeks_saved_per_year | floor | tostring | [scan(\".\")] | reverse | [range(0; length; 3) as $i | .[$i:$i+3] | reverse | join(\"\")] | reverse | join(\",\")) else empty end),\n    (if .properties.numbers_basis then \"**Numbers:** \" + .properties.numbers_basis else empty end)\n  ] | join(\"  \\n\") | if . == \"\" then \"Not estimated yet.\" else . end),\n  (.properties.roi_detail // empty),\n  \"## Matrix\",\n  ({\n    \"high\": \"2,000+ hours a year returned, over 200 people affected, or 3+ requesters\",\n    \"medium\": \"250 to 2,000 hours a year returned, 51 to 200 people affected, or 2 requesters\",\n    \"low\": \"under 250 hours a year returned, 50 or fewer people affected, or 1 requester\"\n  } as $impact\n  | {\n    \"S\": \"Small, 1 to 2 weeks: configuration on data already in place\",\n    \"M\": \"Medium, 2 to 4 weeks: model or mapping changes, plus pages, scorecards, or one automation\",\n    \"L\": \"Large, 1 to 2 months: a new integration or a write-back workflow\",\n    \"XL\": \"Extra large, over 2 months: several integrations, or AI agents with governance\"\n  } as $effort\n  | \"**Impact:** \" + (.properties.impact | if . then (.[0:1] | ascii_upcase) + .[1:] else \"not set\" end) + (if $impact[.properties.impact // \"\"] then \" (\" + $impact[.properties.impact] + \")\" else \"\" end)\n    + \"  \\n**Effort:** \" + (.properties.effort // \"not set\") + (if $effort[.properties.effort // \"\"] then \" (\" + $effort[.properties.effort] + \")\" else \"\" end)),\n  \"## Story\",\n  (if .properties.story_gherkin then \"```gherkin\\n\" + .properties.story_gherkin + \"\\n```\" else \"Not written yet.\" end),\n  (if .properties.open_questions then \"## Open questions\\n\\n\" + .properties.open_questions else empty end),\n  (if .properties.challenges then \"## Challenges\\n\\n\" + .properties.challenges else empty end)\n] | map(select(. != \"\")) | join(\"\\n\\n\")",
+      "description": "The full refined story as one readable page: before, after, measure, return, matrix, Gherkin, open questions and challenges. Built from the saved fields.",
+      "format": "markdown",
+      "icon": "Details",
+      "title": "Refined Story",
+      "type": "string"
+    },
+    "requester_count": {
+      "calculation": "(.relations.requesters // []) | length",
+      "description": "Distinct people who asked for this",
+      "title": "Requester Count",
+      "type": "number"
+    }
+  },
+  "description": "A refined story: who it helps, what changes, how we measure it, and what it is worth",
+  "icon": "Bulb",
+  "identifier": "user_story_refined",
+  "mirrorProperties": {},
+  "relations": {
+    "requesters": {
+      "description": "Everyone behind the linked requests",
+      "many": true,
+      "required": false,
+      "target": "_user",
+      "title": "Requesters"
+    }
+  },
+  "schema": {
+    "properties": {
+      "after": {
+        "description": "What changes for the person once this is done",
+        "format": "markdown",
+        "title": "After",
+        "type": "string"
+      },
+      "baseline": {
+        "description": "The metric today",
+        "title": "Baseline",
+        "type": "string"
+      },
+      "before": {
+        "description": "How it works today",
+        "format": "markdown",
+        "title": "Before",
+        "type": "string"
+      },
+      "challenges": {
+        "description": "Concerns raised during refinement",
+        "format": "markdown",
+        "title": "Challenges",
+        "type": "string"
+      },
+      "declined_suggestions": {
+        "description": "Suggestions the requester chose not to take",
+        "format": "markdown",
+        "title": "Declined Suggestions",
+        "type": "string"
+      },
+      "effort": {
+        "description": "S is 1 to 2 weeks, M is 2 to 4 weeks, L is 1 to 2 months, XL is over 2 months",
+        "enum": [
+          "S",
+          "M",
+          "L",
+          "XL"
+        ],
+        "title": "Effort",
+        "type": "string"
+      },
+      "evidence_source": {
+        "description": "Where the baseline comes from",
+        "title": "Evidence Source",
+        "type": "string"
+      },
+      "frequency": {
+        "description": "How often one person runs into this",
+        "enum": [
+          "Several times a day",
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Quarterly or less"
+        ],
+        "title": "Frequency",
+        "type": "string"
+      },
+      "hours_per_year": {
+        "description": "Estimated hands-on hours saved each year",
+        "title": "Hours Saved per Year",
+        "type": "number"
+      },
+      "impact": {
+        "description": "How much this matters, from the return estimate, reach, and demand",
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "enumColors": {
+          "high": "green",
+          "low": "lightGray",
+          "medium": "yellow"
+        },
+        "title": "Impact",
+        "type": "string"
+      },
+      "metric": {
+        "description": "The number that shows the story worked",
+        "title": "Metric",
+        "type": "string"
+      },
+      "numbers_basis": {
+        "description": "Whether the return estimate uses measured or estimated inputs",
+        "enum": [
+          "measured",
+          "estimated",
+          "mixed"
+        ],
+        "enumColors": {
+          "estimated": "yellow",
+          "measured": "green",
+          "mixed": "blue"
+        },
+        "title": "Numbers Basis",
+        "type": "string"
+      },
+      "open_questions": {
+        "description": "What is still unknown and who can answer it",
+        "format": "markdown",
+        "title": "Open Questions",
+        "type": "string"
+      },
+      "pain_type": {
+        "description": "The kinds of pain this story removes",
+        "items": {
+          "enum": [
+            "time",
+            "risk",
+            "cost",
+            "compliance",
+            "security"
+          ],
+          "type": "string"
+        },
+        "title": "Pain Type",
+        "type": "array"
+      },
+      "people_affected": {
+        "description": "How many people run into this",
+        "enum": [
+          "1 to 10",
+          "11 to 50",
+          "51 to 200",
+          "201 to 1,000",
+          "Over 1,000"
+        ],
+        "title": "People Affected",
+        "type": "string"
+      },
+      "proposed_solution": {
+        "description": "A solution the requester has in mind, if any",
+        "format": "markdown",
+        "title": "Proposed Solution",
+        "type": "string"
+      },
+      "roi_detail": {
+        "description": "The arithmetic, with each input marked measured or estimated",
+        "format": "markdown",
+        "title": "Return Estimate Detail",
+        "type": "string"
+      },
+      "role": {
+        "description": "The people this story helps",
+        "title": "Role",
+        "type": "string"
+      },
+      "status": {
+        "description": "Where the story stands in refinement",
+        "enum": [
+          "needs-info",
+          "refined",
+          "challenged",
+          "out-of-scope"
+        ],
+        "enumColors": {
+          "challenged": "orange",
+          "needs-info": "yellow",
+          "out-of-scope": "lightGray",
+          "refined": "green"
+        },
+        "title": "Status",
+        "type": "string"
+      },
+      "story_gherkin": {
+        "description": "The full story with acceptance criteria, written in Gherkin",
+        "format": "markdown",
+        "title": "Story",
+        "type": "string"
+      },
+      "story_statement": {
+        "description": "In order to (outcome), as a (role), I want (capability)",
+        "format": "markdown",
+        "title": "Story Statement",
+        "type": "string"
+      },
+      "target": {
+        "description": "The metric once this is done",
+        "title": "Target",
+        "type": "string"
+      },
+      "time_each": {
+        "description": "Hands-on time each time it happens",
+        "enum": [
+          "Under 15 minutes",
+          "15 to 60 minutes",
+          "1 to 4 hours",
+          "4 hours to 1 day",
+          "More than 1 day"
+        ],
+        "title": "Hands-on Time Each Time",
+        "type": "string"
+      },
+      "value_per_year": {
+        "description": "Hours saved multiplied by the hourly cost",
+        "title": "Value per Year (USD)",
+        "type": "number"
+      },
+      "wait_time": {
+        "description": "How long someone waits each time",
+        "enum": [
+          "Under 1 hour",
+          "Same day",
+          "1 to 3 days",
+          "4 to 10 days",
+          "More than 2 weeks"
+        ],
+        "title": "Wait Time",
+        "type": "string"
+      },
+      "weeks_saved_per_year": {
+        "description": "Calendar weeks of waiting removed each year",
+        "title": "Waiting Weeks Saved per Year",
+        "type": "number"
+      }
+    },
+    "required": []
+  },
+  "title": "User Story Refined"
+}

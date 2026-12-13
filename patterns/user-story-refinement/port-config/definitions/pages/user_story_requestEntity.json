@@ -1,0 +1,205 @@
+{
+  "blueprint": "user_story_request",
+  "icon": "Message",
+  "identifier": "user_story_requestEntity",
+  "protected": true,
+  "requiredQueryParams": [
+    "identifier",
+    "blueprint"
+  ],
+  "section": "software_catalog",
+  "showInSidebar": false,
+  "title": "User Story Request",
+  "type": "entity",
+  "visibility": "org",
+  "widgets": [
+    {
+      "activeGroupUrlParam": "activeTab",
+      "displayMode": "tabs",
+      "groups": [
+        {
+          "id": "grp_yOhasAMiyJ9J6ROi",
+          "title": "Overview",
+          "widgets": [
+            {
+              "id": "8m66YICSbvlujZDQ",
+              "layout": [
+                {
+                  "columns": [
+                    {
+                      "id": "QhaqkGduCA5kqlgB",
+                      "size": 12
+                    }
+                  ],
+                  "height": 400
+                },
+                {
+                  "columns": [
+                    {
+                      "id": "requestText",
+                      "size": 12
+                    }
+                  ],
+                  "height": 400
+                }
+              ],
+              "type": "dashboard-widget",
+              "widgets": [
+                {
+                  "blueprint": "{{blueprint}}",
+                  "entity": "{{url.identifier}}",
+                  "hiddenQuery": [
+                    "$identifier",
+                    "$createdBy",
+                    "$updatedBy",
+                    "$blueprint",
+                    "$datasource",
+                    "$icon",
+                    "$team",
+                    "desired_outcome",
+                    "frequency",
+                    "impact",
+                    "people_affected",
+                    "request",
+                    "role",
+                    "source_ref",
+                    "success_signal",
+                    "time_each",
+                    "today",
+                    "refinement_status",
+                    "user_story_request_readiness",
+                    "has_success_signal",
+                    "has_frequency",
+                    "has_desired_outcome",
+                    "has_today",
+                    "has_time_each",
+                    "scorecardsStats"
+                  ],
+                  "id": "QhaqkGduCA5kqlgB",
+                  "title": "Details",
+                  "type": "entity-info"
+                },
+                {
+                  "blueprintIdentifier": "user_story_request",
+                  "entityIdentifier": "{{url.identifier}}",
+                  "icon": "Details",
+                  "id": "requestText",
+                  "propertyIdentifier": "request",
+                  "source": "property",
+                  "title": "Request",
+                  "type": "markdown"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "grp_8hnwGDQih3mdToRo",
+          "title": "Related Entities",
+          "widgets": [
+            {
+              "displayMode": "switch",
+              "groups": [
+                {
+                  "icon": "Table",
+                  "title": "Table",
+                  "widgets": [
+                    {
+                      "id": "ZIlEoFRhQ1JrMrfP",
+                      "type": "table-entities-explorer-by-direction"
+                    }
+                  ]
+                },
+                {
+                  "icon": "Relation",
+                  "title": "Graph",
+                  "widgets": [
+                    {
+                      "dataset": {
+                        "combinator": "or",
+                        "rules": [
+                          {
+                            "blueprint": "{{blueprint}}",
+                            "operator": "relatedTo",
+                            "value": "{{url.identifier}}"
+                          },
+                          {
+                            "combinator": "and",
+                            "rules": [
+                              {
+                                "operator": "=",
+                                "property": "$identifier",
+                                "value": "{{url.identifier}}"
+                              },
+                              {
+                                "operator": "=",
+                                "property": "$blueprint",
+                                "value": "{{blueprint}}"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "hiddenBlueprints": [],
+                      "id": "5iA3EU4srQf9aMj8",
+                      "type": "graph-entities-explorer"
+                    }
+                  ]
+                }
+              ],
+              "id": "6uHGDtCH9Q9LhqSS",
+              "title": "Related Entities",
+              "type": "grouper"
+            }
+          ]
+        },
+        {
+          "id": "grp_4JP3OEMLLCnFbNyF",
+          "title": "Runs",
+          "widgets": [
+            {
+              "id": "0D1QzvBbnxnr7QD6",
+              "query": {
+                "blueprint": "{{blueprint}}",
+                "entity": "{{url.identifier}}"
+              },
+              "title": "Run Log",
+              "type": "runs-table"
+            }
+          ]
+        },
+        {
+          "id": "grp_uMjcu2YfNpHiQQ1N",
+          "title": "Audit Log",
+          "widgets": [
+            {
+              "id": "SjkcQcjrFQMzAGmQ",
+              "query": {
+                "blueprint": "{{blueprint}}",
+                "entity": "{{url.identifier}}"
+              },
+              "type": "table-audit-log"
+            }
+          ]
+        }
+      ],
+      "groupsOrder": [
+        "Overview",
+        "Related Entities",
+        "Runs",
+        "Scorecards",
+        "DYNAMIC_GROUP_KEY_desired_outcome",
+        "DYNAMIC_GROUP_KEY_today",
+        "DYNAMIC_GROUP_KEY_request",
+        "Audit Log"
+      ],
+      "hiddenGroups": [
+        "grp_8hnwGDQih3mdToRo",
+        "grp_4JP3OEMLLCnFbNyF",
+        "DYNAMIC_GROUP_KEY_request"
+      ],
+      "id": "zWag2RDkSmQOv39z",
+      "type": "grouper"
+    }
+  ]
+}

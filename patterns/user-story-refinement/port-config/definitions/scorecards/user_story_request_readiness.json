@@ -1,0 +1,96 @@
+{
+  "blueprintIdentifier": "user_story_request",
+  "identifier": "user_story_request_readiness",
+  "levels": [
+    {
+      "color": "lightGray",
+      "title": "Submitted"
+    },
+    {
+      "color": "yellow",
+      "title": "Described"
+    },
+    {
+      "color": "green",
+      "title": "Measurable"
+    }
+  ],
+  "rules": [
+    {
+      "description": "Says what changes once this is done",
+      "identifier": "has_desired_outcome",
+      "level": "Described",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "desired_outcome"
+          }
+        ]
+      },
+      "title": "Outcome described"
+    },
+    {
+      "description": "Says how we would know it worked",
+      "identifier": "has_success_signal",
+      "level": "Measurable",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "success_signal"
+          }
+        ]
+      },
+      "title": "Success signal given"
+    },
+    {
+      "description": "Says how long it takes each time",
+      "identifier": "has_time_each",
+      "level": "Measurable",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "time_each"
+          }
+        ]
+      },
+      "title": "Time given"
+    },
+    {
+      "description": "Says how it works today",
+      "identifier": "has_today",
+      "level": "Described",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "today"
+          }
+        ]
+      },
+      "title": "Today described"
+    },
+    {
+      "description": "Says how often it happens",
+      "identifier": "has_frequency",
+      "level": "Measurable",
+      "query": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "operator": "isNotEmpty",
+            "property": "frequency"
+          }
+        ]
+      },
+      "title": "Frequency given"
+    }
+  ],
+  "title": "Request Readiness"
+}
