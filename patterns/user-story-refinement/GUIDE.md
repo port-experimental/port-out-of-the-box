@@ -115,6 +115,8 @@ ORG=<your-org>
 
    Result: the story page has **Refined Story** and **Original Request** tabs, the request page shows the request text in its overview, and the **User Stories** folder has its icon.
 
+   The folder lands at the top of the sidebar. To place it after another item, run `port api call /sidebars/catalog/folders/user_stories -X PATCH --data '{"after": "<item-identifier>"}' --org "$ORG"`. Port moves the other items to make room.
+
 ## Verify
 
 | Check | Command | Expected |
