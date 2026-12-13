@@ -1,7 +1,7 @@
 ---
 name: user-story-refinement
 description: Refine a user story request into a measurable, buildable story with a clear before and after, a success metric and return estimate, a place on the impact/effort matrix, and acceptance criteria in Gherkin. Use when someone submits, refines, merges, or prioritizes user stories.
-version: "3.5.3"
+version: "1.0.0"
 ---
 
 # User story refinement
