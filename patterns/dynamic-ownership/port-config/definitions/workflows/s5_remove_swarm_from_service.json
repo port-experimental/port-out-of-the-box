@@ -1,6 +1,6 @@
 {
   "identifier": "s5_remove_swarm_from_service",
-  "title": "5. Remove swarm from service",
+  "title": "Remove swarm from service",
   "icon": "PlugOff",
   "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,

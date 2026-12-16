@@ -1,6 +1,6 @@
 {
   "identifier": "s2_add_user_to_swarm",
-  "title": "2. Add user to swarm",
+  "title": "Add user to swarm",
   "icon": "AddUser",
   "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,

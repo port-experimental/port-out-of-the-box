@@ -1,6 +1,6 @@
 {
   "identifier": "s4_remove_user_from_swarm",
-  "title": "4. Remove user from swarm",
+  "title": "Remove user from swarm",
   "icon": "LogOut",
   "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,

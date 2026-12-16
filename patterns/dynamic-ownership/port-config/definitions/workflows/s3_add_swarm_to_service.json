@@ -1,6 +1,6 @@
 {
   "identifier": "s3_add_swarm_to_service",
-  "title": "3. Add swarm to service",
+  "title": "Add swarm to service",
   "icon": "Link",
   "category": "Dynamic Ownership",
   "allowAnyoneToViewRuns": true,
