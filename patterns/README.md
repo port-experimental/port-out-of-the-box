@@ -29,7 +29,7 @@ Each pattern lives in its own folder under `patterns/`, laid out like this:
 ```
 patterns/<pattern-name>/
 ├── README.md        what the pattern is, why it exists, its requirements and limits
-├── gettingstarted.md  a sandbox walkthrough, with a prompt for a coding agent
+├── GUIDE.md         a sandbox walkthrough, with a prompt for a coding agent
 ├── docs/            design and reference material: data model, diagrams, decisions
 ├── adapters/        customer-specific: parts outside Port that vary by customer
 └── port-config/     port-specific: what you create in Port
@@ -39,7 +39,7 @@ patterns/<pattern-name>/
 ```
 
 - **`README.md`** is the what and the why. See [Scope](#scope-of-the-readme-and-the-guide).
-- **`gettingstarted.md`** is the getting started. See [The guide](#the-guide).
+- **`GUIDE.md`** is the guide. See [The guide](#the-guide).
 - **`docs/`** is reference material: design decisions, the data model, and diagrams. Neither the README nor the guide repeats it.
 - **`adapters/`** (customer-specific) holds the artifacts that connect the pattern to systems outside Port. These depend on the customer's ecosystem. Think of it as an interface with sample implementations. For example, the dynamic ownership pattern's `github-sync/` is one implementation for customers who manage teams and users in Git. A customer who manages teams in ServiceNow or Okta needs a different implementation of the same design.
 - **`port-config/`** (port-specific) holds what a customer creates in Port: blueprints, workflows, and pages.
@@ -54,14 +54,14 @@ The README and the guide have separate jobs. Keep each one to its own job.
   - the concept: the problem the pattern solves and how the design works, at a high level;
   - constraints and requirements: what the design assumes, such as the blueprints, ownership model, or Port features it needs;
   - shortcomings: what the pattern does not do, its known limits, and what has not been verified yet;
-  - links to the getting started guide, and to `docs/` for design detail.
+  - links to `GUIDE.md`, and to `docs/` for design detail.
 
   It does not contain install commands, setup steps, or the agent prompt.
-- **`gettingstarted.md` is the getting started.** It walks through the pattern in a sandbox, with one sample adapter and a small set of sample data, so someone can see it work. A customer's own catalog and teams differ. The walkthrough picks one adapter and stays with it. It links back to the README for what the pattern is.
+- **`GUIDE.md` is the guide.** It walks through the pattern in a sandbox, with one sample adapter and a small set of sample data, so someone can see it work. A customer's own catalog and teams differ. The walkthrough picks one adapter and stays with it. It links back to the README for what the pattern is.
 
 ### The guide
 
-Every pattern has a `gettingstarted.md`. Someone trying the pattern should be able to follow the steps, or hand the folder to a coding agent. Write it so that a person and an agent can both follow it. The walkthrough picks one sample adapter and uses it from the first step.
+Every pattern has a `GUIDE.md`. Someone trying the pattern should be able to follow the steps, or hand the folder to a coding agent. Write it so that a person and an agent can both follow it. The walkthrough picks one sample adapter and uses it from the first step.
 
 A guide has these parts, in this order:
 

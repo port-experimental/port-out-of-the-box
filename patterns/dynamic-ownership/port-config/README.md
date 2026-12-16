@@ -1,6 +1,6 @@
 # Port configuration
 
-What the [dynamic ownership pattern](../README.md) creates in Port, and how to apply it. The [guide](../gettingstarted.md#3-apply-the-pattern) has the commands.
+What the [dynamic ownership pattern](../README.md) creates in Port, and how to apply it. The [guide](../GUIDE.md#3-apply-the-pattern) has the commands.
 
 | Path | What it is |
 |---|---|
@@ -44,4 +44,4 @@ What the [dynamic ownership pattern](../README.md) creates in Port, and how to a
 - **Workflow order and icons.** Port has no ordering field for workflows, and its API lists them alphabetically by identifier. So each identifier starts with its position (`s1_create_swarm`, `s2_add_user_to_swarm`, and so on), and each form's title starts with the same number (`1. Create swarm`, `2. Add user to swarm`). The audit workflows have no number in their title. Each workflow has its own icon. The six forms share the category "Dynamic Ownership", and the two audit workflows share "Dynamic Ownership Trail". Port limits a category to 40 characters. The icons come from [Port's built-in icon list](https://docs.port.io/context-lake/data-model/setup-blueprint/overview/#full-icon-list).
 - **Pages are optional.** Port validates each page definition when it is written. Apply the pages in a sandbox organization before production.
 - **Placeholders.** The JSON files use `__SERVICE_BLUEPRINT__` for the service blueprint identifier. The script replaces it. If you apply the files some other way, replace it yourself.
-- **Apply without the CLI.** The files in `definitions/` can be applied through the Port API. The guide covers this under [Apply without the Port CLI](../gettingstarted.md#apply-without-the-port-cli).
+- **Apply without the CLI.** The files in `definitions/` can be applied through the Port API. The guide covers this under [Apply without the Port CLI](../GUIDE.md#apply-without-the-port-cli).

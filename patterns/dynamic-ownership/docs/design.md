@@ -1,6 +1,6 @@
 # Dynamic ownership: design
 
-Reference for how the pattern is built. The [pattern README](../README.md) explains what it is and its limits. The [getting started guide](../gettingstarted.md) walks through it in a sandbox.
+Reference for how the pattern is built. The [pattern README](../README.md) explains what it is and its limits. The [getting started guide](../GUIDE.md) walks through it in a sandbox.
 
 ## The ownership model
 

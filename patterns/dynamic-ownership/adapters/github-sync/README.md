@@ -26,7 +26,7 @@ The workflow is a thin wrapper around the script. To run the script from another
 
 The workflow takes either `service` and `repo`, for one service, or `teams`, a comma separated list of Port team identifiers, for every service those teams own. Port uses the first after a service change and the second after a user change. In `teams` mode the repository name is the service identifier with `_` replaced by `-`, and a service with no `owners-<repo>` team is skipped.
 
-Setup steps, including the test organization, the GitHub App and the secrets, are in [sample-github-setup.md](sample-github-setup.md). The Port half is the [getting started guide](../../gettingstarted.md).
+Setup steps, including the test organization, the GitHub App and the secrets, are in [sample-github-setup.md](sample-github-setup.md). The Port half is the [getting started guide](../../GUIDE.md).
 
 ## Behaviors to know
 

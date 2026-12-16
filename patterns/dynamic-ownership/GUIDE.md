@@ -134,9 +134,9 @@ Send this to a coding agent, with the Port MCP server connected so it can read t
 ```
 You are walking through the dynamic ownership pattern in a sandbox, using the GitHub adapter, so I can see it work. This is a try-out. Do not treat it as a plan for a production catalog.
 
-Start by reading these files in this folder: README.md, gettingstarted.md, docs/design.md, docs/data-model.md, and adapters/github-sync/sample-github-setup.md.
+Start by reading these files in this folder: README.md, GUIDE.md, docs/design.md, docs/data-model.md, and adapters/github-sync/sample-github-setup.md.
 
-Then follow the numbered steps in gettingstarted.md, in order, starting at the step I name. Rules:
+Then follow the numbered steps in GUIDE.md, in order, starting at the step I name. Rules:
 
 - In step 1, "Create the GitHub organization" in sample-github-setup.md is mine. In step 2, creating the Port organization is mine. In step 6, creating the membership GitHub App (`ownership-sync-membership`) is mine. Check that I have done it, and ask me if I have not.
 - Ask me for every value in "Inputs" that I have not given you. Do not guess a value. GitHub values are in adapters/github-sync/sample-github-setup.md.

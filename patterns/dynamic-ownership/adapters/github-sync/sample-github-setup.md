@@ -1,6 +1,6 @@
 # GitHub sample setup
 
-How to create a GitHub organization that can try the [dynamic ownership pattern](../../README.md) with this adapter. The Port half is the [getting started guide](../../gettingstarted.md).
+How to create a GitHub organization that can try the [dynamic ownership pattern](../../README.md) with this adapter. The Port half is the [getting started guide](../../GUIDE.md).
 
 Do sections 1 and 2 before the Port guide. Do section 3 after the guide has extended the blueprints and seeded the test users, because the sync reads those users.
 
@@ -30,7 +30,7 @@ Use a test organization, not one your team depends on.
 
 `PERMANENT_LOGIN` is the one test user who belongs to the long-lived team that owns every service. Section 2 adds only that user to the three owners teams. The other logins stay out of those teams until a swarm and the sync put them there.
 
-The commands below also use `PORT_CLIENT_ID`, `PORT_CLIENT_SECRET` and `PORT_API_URL` from the [guide](../../gettingstarted.md#inputs).
+The commands below also use `PORT_CLIENT_ID`, `PORT_CLIENT_SECRET` and `PORT_API_URL` from the [guide](../../GUIDE.md#inputs).
 
 ## 1. Create the GitHub organization (you)
 
@@ -161,11 +161,11 @@ done
 - Each target repository has a `.github/CODEOWNERS` file that points at its owners team.
 - `$SYNC_REPO` has `.github/workflows/sync-owners.yml` and `scripts/sync-owners.mjs` on its default branch.
 
-Continue with the [getting started guide](../../gettingstarted.md#2-make-a-port-sandbox).
+Continue with the [getting started guide](../../GUIDE.md#2-make-a-port-sandbox).
 
 ## 3. Create the GitHub App and run the sync
 
-Come back here after [step 4 of the getting started guide](../../gettingstarted.md#4-add-teams-people-and-services) has added the sample users. The getting started walkthrough uses this adapter. The [contract](README.md#the-adapter-contract) is what another system would implement.
+Come back here after [step 4 of the getting started guide](../../GUIDE.md#4-add-teams-people-and-services) has added the sample users. The getting started walkthrough uses this adapter. The [contract](README.md#the-adapter-contract) is what another system would implement.
 
 **3.1 Create the membership App (you).** This App changes team membership when the sync runs. Create it from the organization's settings, not your personal settings. Open `https://github.com/organizations/$GH_ORG/settings/apps/new`, or go to the organization's **Settings > Developer settings > GitHub Apps > New GitHub App**. An App created from your personal settings belongs to your account, and "Install App" then offers only your personal account.
 

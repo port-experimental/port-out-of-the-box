@@ -106,7 +106,7 @@ Steps 1 and 3 made a swarm and gave it members. This step makes the swarm an own
 2. A second HTTP node calls `POST {{ .port.apiUrl }}/v1/blueprints/_team/entities/search` to read the selected swarms and their `parent_team` in one request.
 3. An `UPSERT_ENTITY` node writes the service's `team` list as the current owners, plus the swarms, plus each swarm's parent team, with duplicates and empty values removed.
 
-**What you should see.** The service's owners include each selected swarm and each swarm's parent team. Every existing owner is still there. For example, a service owned by `payments` that gets the Checkout swarm (parent `platform`) ends up owned by `payments`, `platform` and `swarm-checkout-2026q4`. The audit trail gains one row for the change, with `entity_type` `service` and `change_type` `owning_team`. Nothing in a downstream system changes yet. The adapter reads the service's owners and the members of each owning team when it runs, so the swarm's members reach GitHub only after the sync (see [step 6 of the getting started guide](gettingstarted.md#6-run-the-github-sync)).
+**What you should see.** The service's owners include each selected swarm and each swarm's parent team. Every existing owner is still there. For example, a service owned by `payments` that gets the Checkout swarm (parent `platform`) ends up owned by `payments`, `platform` and `swarm-checkout-2026q4`. The audit trail gains one row for the change, with `entity_type` `service` and `change_type` `owning_team`. Nothing in a downstream system changes yet. The adapter reads the service's owners and the members of each owning team when it runs, so the swarm's members reach GitHub only after the sync (see [step 6 of the getting started guide](GUIDE.md#6-run-the-github-sync)).
 
 **Rules.**
 
@@ -138,7 +138,7 @@ Both wait for the GitHub run and show its result in Port. The Port run links to 
 - **Runs for one repository can race.** GitHub runs one sync at a time per repository and keeps only the newest waiting run. Two user changes close together are not queued against each other. The sync reads Port's current state each time, so run it again if a team looks wrong.
 - **A service with no `owners-<repo>` team is skipped** when a user change started the sync, and reported as a failure when a service change started it.
 - **The first apply can remove people.** The sync runs in apply mode. Read the dry run first, as the [GitHub setup](adapters/github-sync/sample-github-setup.md) describes.
-- **Port's GitHub integration App needs Actions: Read and write.** Without it, the Port run fails with `Resource not accessible by integration`, and GitHub does not change. See [Permissions you need](gettingstarted.md#permissions-you-need).
+- **Port's GitHub integration App needs Actions: Read and write.** Without it, the Port run fails with `Resource not accessible by integration`, and GitHub does not change. See [Permissions you need](GUIDE.md#permissions-you-need).
 
 ### 6. Undo changes
 
@@ -175,10 +175,10 @@ Each add form has a reverse. Use these to take people or services out of their t
 - A Port organization, client credentials, and admin rights to change blueprints.
 - A **service blueprint** with **Direct ownership**, which gives it the `team` field. This is the blueprint that holds the things swarms will own. The pattern is written against a blueprint called `service`, but any identifier works, and so does any kind of owned thing (services, repositories, workloads). Set `SERVICE_BLUEPRINT` when you apply, and the forms and the audit workflow are bound to that one blueprint. Inherited ownership does not work, because the workflows write the `team` list directly. The entities must already exist, because the forms select them and do not create them.
 - Port **users and teams** in the catalog. Each person who joins a swarm needs a `_user` entity, because the forms and the swarm workflows write to `_user` team membership. The `_user` identifier must be an email address, and Port rejects any other value. Users normally arrive through SSO, or are invited. A `_user` created through the API gets Staged status, with no invite email and no API access. An invite gives Invited status and sends an email. Either works for the pattern. The example adapter reads `github_login` on the `_user` entity, and it doesn't need the `githubUser` entity that the GitHub integration creates. See the [user membership reference](https://docs.port.io/platform-administration/users-and-teams/user-membership-reference/).
-- For the example adapter: a GitHub organization, a GitHub App with Members read and write permission (separate from Port's GitHub integration), and one team per repository named `owners-<repo>`. The adapter never creates teams. For Port to start the sync when owners change, the Port organization needs its GitHub integration installed, with actions processing on, and that integration's own GitHub App needs the **Actions: Read and write** permission on the sync repository. No token is needed. The [getting started guide](gettingstarted.md#permissions-you-need) lists every permission.
+- For the example adapter: a GitHub organization, a GitHub App with Members read and write permission (separate from Port's GitHub integration), and one team per repository named `owners-<repo>`. The adapter never creates teams. For Port to start the sync when owners change, the Port organization needs its GitHub integration installed, with actions processing on, and that integration's own GitHub App needs the **Actions: Read and write** permission on the sync repository. No token is needed. The [getting started guide](GUIDE.md#permissions-you-need) lists every permission.
 - The [Port CLI](https://docs.port.io/) and `jq`, to apply the Port definitions. The CLI can create everything the pattern needs.
 
-The [getting started guide](gettingstarted.md) walks through these in a sandbox, using the GitHub adapter.
+The [getting started guide](GUIDE.md) walks through these in a sandbox, using the GitHub adapter.
 
 ## Constraints
 
@@ -210,7 +210,7 @@ These rules are built into the design. Keep them when you change the pattern.
 
 ## Where to go next
 
-- [`gettingstarted.md`](gettingstarted.md): a sandbox walkthrough that uses the GitHub adapter, including a prompt for a coding agent.
+- [`GUIDE.md`](GUIDE.md): a sandbox walkthrough that uses the GitHub adapter, including a prompt for a coding agent.
 - [`docs/design.md`](docs/design.md): the workflows, dashboards, and why they are built this way.
 - [`docs/data-model.md`](docs/data-model.md): a table of every property and relation the pattern adds, then each field in detail: who writes and reads it, and the rules the data must keep.
 - [`port-config/`](port-config): the Port definitions as JSON in [`definitions/`](port-config/definitions), applied with the [Port CLI](port-config/apply.sh).
