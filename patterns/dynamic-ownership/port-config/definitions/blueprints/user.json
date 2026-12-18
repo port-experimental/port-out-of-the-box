@@ -1,0 +1,12 @@
+{
+  "identifier": "_user",
+  "schema": {
+    "properties": {
+      "github_login": {
+        "type": "string",
+        "title": "GitHub login",
+        "description": "GitHub username. ownership-sync uses it to manage GitHub team membership."
+      }
+    }
+  }
+}
