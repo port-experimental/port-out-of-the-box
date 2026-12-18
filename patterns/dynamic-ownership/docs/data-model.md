@@ -108,15 +108,15 @@ The logs fire on any change to the list, whoever made it. A person who edits a s
 
 ## How the data changes
 
-This follows one swarm through the model. The example is a swarm `swarm-demo-2026q4` with parent `payments` (a long-lived team), a user `alice`, and a service `payments_api` owned by `payments`.
+This follows one swarm through the model. The example is a swarm `swarm-demo-2026q4` with parent `finance` (a long-lived team), a user `alice`, and a service `payments_api` owned by `finance`.
 
 | Step | `_team` swarm | `alice` | `payments_api` | `ownership_change` |
 |---|---|---|---|---|
-| **Create swarm** | Created: `team_kind = swarm`, `status = planned`, `parent_team = payments` | | | |
+| **Create swarm** | Created: `team_kind = swarm`, `status = planned`, `parent_team = finance` | | | |
 | **Add user to swarm** | | `team` gains `swarm-demo-2026q4`; existing teams stay | | One row, `user`, `membership` |
-| **Add swarm to service** | | | `team` gains `swarm-demo-2026q4` and `payments`; existing owners stay | One row, `service`, `owning_team` |
+| **Add swarm to service** | | | `team` gains `swarm-demo-2026q4` and `finance`; existing owners stay | One row, `service`, `owning_team` |
 | **Remove user from swarm** | | `team` loses `swarm-demo-2026q4`; other teams stay | | One row, `user`, `membership` |
-| **Remove swarm from service** | | | `team` loses `swarm-demo-2026q4`; `payments` stays | One row, `service`, `owning_team` |
+| **Remove swarm from service** | | | `team` loses `swarm-demo-2026q4`; `finance` stays | One row, `service`, `owning_team` |
 | **Retire swarm** | `status = retired`, `end_date` = today | Unchanged | Unchanged | |
 
 ## Rules the data must keep

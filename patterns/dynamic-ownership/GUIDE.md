@@ -92,9 +92,9 @@ Drop `--with-pages` if you want the workflows without the dashboards. Applying t
 
 In Port, create:
 
-- Two teams, `platform` and `payments`. Leave them as long-lived teams.
-- One `_user` for each login in `TEST_LOGINS`. Its identifier is an email address, not the GitHub login (see the note below). Set `github_login` to that GitHub username, and set its title to the person's first name. Put `alice-port-demo-user` on `payments`. That is why she stays on every owners team: `payments` owns all three services. Leave `bob-port-demo-user` and `carol-port-demo-user` off every team. Step 5 puts them on swarms, and the sync is what adds them to GitHub.
-- Three services, each owned by `payments`: `payments_api`, `payments_ledger` and `payments_notifications`. These match the three GitHub repositories. The repository name uses a hyphen where the Port identifier uses an underscore.
+- Two teams, `platform` and `finance`. Leave them as long-lived teams.
+- One `_user` for each login in `TEST_LOGINS`. Its identifier is an email address, not the GitHub login (see the note below). Set `github_login` to that GitHub username, and set its title to the person's first name. Put `alice-port-demo-user` on `finance`. That is why she stays on every owners team: `finance` owns all three services. Leave `bob-port-demo-user` and `carol-port-demo-user` off every team. Step 5 puts them on swarms, and the sync is what adds them to GitHub.
+- Three services, each owned by `finance`: `payments_api`, `payments_ledger` and `payments_notifications`. These match the three GitHub repositories. The repository name uses a hyphen where the Port identifier uses an underscore.
 
 > **Your org may already have three default entities.** Port adds the Engineering Intelligence data model to organizations on accounts created on or after May 1, 2026. That gives you `default-org` (an organization) and `default-group` and `default-team` (teams). The docs spell them with hyphens. In our test org, the API lists the teams with underscores (`default_group`, `default_team`). This walkthrough doesn't use them, so leave them in place. The guide says you can rename them or add more, and it doesn't cover deleting them. See [Set up the Engineering Intelligence data model](https://docs.port.io/guides/all/setup-engineering-intelligence-data-model/).
 
@@ -109,8 +109,8 @@ In Port, create:
 In Port, run these and watch the entities. The forms are in the category "Dynamic Ownership". Run them in the order below, which is the order this step uses. The audit workflows are in "Dynamic Ownership Trail". Two swarms share the three services: Checkout owns the API and the ledger, and Alerts owns notifications.
 
 1. **Create swarm.** Name `Checkout`, period `2026Q4`, parent `platform`.
-2. **Add user to swarm.** Add `bob-port-demo-user` to Checkout. His teams gain the swarm. Alice stays on `payments` and is not added to the swarm.
-3. **Add swarm to service.** Add Checkout to `payments_api`, then again to `payments_ledger`. Each service's owners gain Checkout and `platform`. `payments` is still there.
+2. **Add user to swarm.** Add `bob-port-demo-user` to Checkout. His teams gain the swarm. Alice stays on `finance` and is not added to the swarm.
+3. **Add swarm to service.** Add Checkout to `payments_api`, then again to `payments_ledger`. Each service's owners gain Checkout and `platform`. `finance` is still there.
 4. **Create swarm** again. Name `Alerts`, period `2026Q4`, parent `platform`.
 5. **Add user to swarm.** Add `carol-port-demo-user` to Alerts.
 6. **Add swarm to service.** Add Alerts to `payments_notifications`.
@@ -123,7 +123,7 @@ Follow [sample-github-setup.md](adapters/github-sync/sample-github-setup.md#3-cr
 
 You create a second GitHub App, `ownership-sync-membership`, with Members set to read and write, install it, and keep the private key. It changes team membership. Port starts the sync through its own GitHub integration. That needs no token, but the integration's GitHub App needs **Actions: Read and write**, which is a different permission on a different App. Check it, as [Permissions you need](#permissions-you-need) says. Check that the integration is installed in Port. The rest of that section sets the secrets on `ownership-sync` and runs the sync once per service. The dry run for `payments_api` lists who would change on `owners-payments-api`, and the ledger and notifications runs do the same for their teams. Apply only after you have read each list.
 
-After the three applies, `owners-payments-api` and `owners-payments-ledger` contain Alice and Bob. `owners-payments-notifications` contains Alice and Carol. Alice is on all three because she is on `payments`. Bob and Carol are only on the teams for the services their swarm owns.
+After the three applies, `owners-payments-api` and `owners-payments-ledger` contain Alice and Bob. `owners-payments-notifications` contains Alice and Carol. Alice is on all three because she is on `finance`. Bob and Carol are only on the teams for the services their swarm owns.
 
 Then let Port run the sync for you. Set `GITHUB_ORG` and run `./apply.sh --with-github-sync` from `port-config`. This adds two workflows in the category **Dynamic Ownership - External Sync**: one for a change to a service's owners, one for a change to a user's teams. Both cover additions and removals. From then on, removing Bob from Checkout in Port takes him off the API and ledger teams in GitHub, and Alice stays. The Port run shows "Workflow succeeded" with a link to the GitHub run. Section 3.7 has the details and the limits.
 
@@ -199,7 +199,7 @@ Run these in the sandbox. You run each form in Port, or you approve the agent to
 | Check | How | Expected |
 |---|---|---|
 | Create a swarm | **Create swarm**, name `Checkout`, period `2026Q4`, parent `platform` | A `_team` entity with `team_kind = swarm` and `parent_team` set |
-| Add a user | **Add user to swarm** for `bob-port-demo-user` and Checkout | Bob's teams gain Checkout. Alice stays on `payments` |
+| Add a user | **Add user to swarm** for `bob-port-demo-user` and Checkout | Bob's teams gain Checkout. Alice stays on `finance` |
 | Link to a service | **Add swarm to service** for `payments_api`, then again for `payments_ledger` | Both services gain Checkout and `platform`. The other owners stay |
 | Second swarm | Create `Alerts` with parent `platform`, add `carol-port-demo-user`, and add it to `payments_notifications` | Notifications gains Alerts and `platform`. Checkout's services are unchanged |
 | Remove a user | **Remove user from swarm** for `bob-port-demo-user` and Checkout | Checkout is gone from that user. The other teams stay |
