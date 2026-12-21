@@ -19,6 +19,12 @@ You will need a Port account with [client credentials](https://docs.port.io/buil
 - [`reference-architecture/port-resource-promotion/terraform`](reference-architecture/port-resource-promotion/terraform) — Promote Port configuration as Terraform through the same Integration → Staging → Production ladder: plan on pull request, apply on merge, and roll out on release. Also needs Terraform Cloud for state.
 - [`reference-architecture/integration/azure-tf`](reference-architecture/integration/azure-tf) — Deploy Port's Azure integration on Azure Container Apps with Event Grid for real-time catalog updates across one or more subscriptions (Terraform). Also needs an Azure subscription and Terraform Cloud (or another state backend).
 
+## Workshops
+
+Self-paced, hands-on guides you can work through on your own in a sandbox Port organization.
+
+- [`workshop/custom-ui/launch-workflow-with-complex-ui`](workshop/custom-ui/launch-workflow-with-complex-ui) — Build a custom widget with a richer interface than a self-service form, start a Port workflow from it, and follow the run to the end. Needs a sandbox organization where you are an admin, and Node.js 20 or later.
+
 ## Toolchain
 
 Working examples have to pick concrete tools, so these projects use GitHub Actions for CI/CD, Terraform for infrastructure, and Terraform Cloud for Terraform state. Port itself is driven through the [Port CLI](https://docs.port.io/) and the [Port Terraform provider](https://registry.terraform.io/providers/port-labs/port-labs/latest/docs).
