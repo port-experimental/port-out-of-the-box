@@ -10,6 +10,7 @@ The guide refers to these files. Add them here with the exact names below.
 | `workflow-launcher-in-ui.png` | The dashboard page with the custom widget added | 7 |
 | `completed-run-ui.png` | The widget showing the finished run with status `SUCCESS` | 8 |
 | `view-workflow-output.png` | The run page in Port with the Summarise request step and its Outputs link highlighted | 8 |
+| `data-flow.svg` | Diagram of how the widget's data reaches the workflow (drawn, not a screenshot) | README, How it works |
 
 Blur or crop anything that identifies your organization, users or credentials
 before committing a screenshot.
