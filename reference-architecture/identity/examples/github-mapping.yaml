@@ -1,0 +1,35 @@
+# Add these resources to your GitHub integration mapping, then click Save & Resync.
+# Keep the githubUser and githubTeam resources that the integration already has.
+# The GitHub integration must have synced at least once, so that the githubUser and
+# githubTeam blueprints exist.
+
+# 1. Link each Port user to the GitHub user with the same email.
+#    _user.git_hub_user is in Port's default data model. Do not add another relation.
+#    The value must be the same expression as the identifier of your githubUser resource
+#    (`.login` unless you changed it), or the relation points at nothing.
+#    This only works for GitHub users that have an email. See the README for the no-email path.
+- kind: user
+  selector:
+    query: '.email != null and .email != ""'
+  port:
+    entity:
+      mappings:
+        identifier: .email
+        blueprint: '"_user"'
+        relations:
+          git_hub_user: .login
+
+# 2. Make each GitHub team a Port team. The identifier is the GitHub team slug.
+#    If your Port team identifiers use another convention, change `identifier`
+#    before the first resync, or this creates duplicate teams.
+- kind: team
+  selector:
+    query: 'true'
+  port:
+    entity:
+      mappings:
+        identifier: .slug
+        title: .name
+        blueprint: '"_team"'
+        relations:
+          githubTeam: .databaseId | tostring

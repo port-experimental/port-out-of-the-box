@@ -1,0 +1,11 @@
+{
+  "identifier": "_team",
+  "relations": {
+    "githubTeam": {
+      "title": "GitHub team",
+      "target": "githubTeam",
+      "required": false,
+      "many": false
+    }
+  }
+}
