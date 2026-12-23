@@ -1,0 +1,63 @@
+{
+  "after": "user_story_refinement",
+  "blueprint": "user_story_request",
+  "description": "Requests in the requester's own words, with how ready each one is for refinement.",
+  "displayPageDateFilter": true,
+  "icon": "Catalog",
+  "identifier": "user_story_request",
+  "parent": "user_stories",
+  "protected": false,
+  "section": "software_catalog",
+  "showInSidebar": true,
+  "title": "User Story Request",
+  "type": "blueprint-entities",
+  "visibility": "org",
+  "widgets": [
+    {
+      "blueprint": "user_story_request",
+      "blueprintConfig": {
+        "user_story_request": {
+          "propertiesSettings": {
+            "order": [
+              "$title",
+              "refinement_status",
+              "user_story_request_readiness",
+              "requester",
+              "user_stories",
+              "people_affected",
+              "frequency",
+              "$createdAt"
+            ],
+            "shown": [
+              "$title",
+              "refinement_status",
+              "user_story_request_readiness",
+              "requester",
+              "user_stories",
+              "people_affected",
+              "frequency",
+              "$createdAt"
+            ]
+          },
+          "sortSettings": {
+            "sortBy": [
+              {
+                "order": "desc",
+                "property": "$createdAt"
+              }
+            ]
+          }
+        }
+      },
+      "dataset": {
+        "combinator": "and",
+        "rules": []
+      },
+      "displayMode": "single",
+      "entitiesQueryMaxResults": 1000,
+      "entitiesQueryMode": "optimized",
+      "id": "deb85b83-cd7b-4eb6-9eaf-9befd6cd5786",
+      "type": "table-entities-explorer"
+    }
+  ]
+}

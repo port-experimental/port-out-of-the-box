@@ -1,0 +1,7 @@
+{
+  "identifier": "user_stories",
+  "title": "User Stories",
+  "icon": "Book",
+  "sidebar": "catalog",
+  "sidebarType": "folder"
+}

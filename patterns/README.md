@@ -83,6 +83,7 @@ To keep a guide safe for an agent to follow:
 ## Current patterns
 
 - [`dynamic-ownership`](dynamic-ownership) — Let teams form and dissolve without editing team membership or ownership files by hand. A temporary team (a swarm) is linked to a service in Port, and the members of the team it maps to follow automatically. Every change is recorded. The pattern is generic: it syncs membership to whatever system the customer uses for teams and users. The included example syncs to GitHub teams and `CODEOWNERS`. Customers who use another system, such as ServiceNow or Okta, need their own adapter.
+- [`user-story-refinement`](user-story-refinement) — Turn rough user story requests into stories a team can build and measure. Anyone submits a request in their own words, and an AI agent interviews them in three short rounds, then saves a refined story with a before and after, a success metric and return estimate, an impact and effort rating, and Gherkin acceptance criteria. Uses blueprints, scorecards, workflows, an AI agent, a skill, and pages, all in Port.
 
 ## Adding a pattern
 

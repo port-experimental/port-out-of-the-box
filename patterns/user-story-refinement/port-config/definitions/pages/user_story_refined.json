@@ -1,0 +1,69 @@
+{
+  "after": "user_story_request",
+  "blueprint": "user_story_refined",
+  "description": "Refined stories with their measure, return estimate, and priority.",
+  "displayPageDateFilter": true,
+  "icon": "Catalog",
+  "identifier": "user_story_refined",
+  "parent": "user_stories",
+  "protected": false,
+  "section": "software_catalog",
+  "showInSidebar": true,
+  "title": "User Story Refined",
+  "type": "blueprint-entities",
+  "visibility": "org",
+  "widgets": [
+    {
+      "blueprint": "user_story_refined",
+      "blueprintConfig": {
+        "user_story_refined": {
+          "propertiesSettings": {
+            "order": [
+              "$title",
+              "status",
+              "user_story_quality",
+              "quadrant",
+              "impact",
+              "effort",
+              "requester_count",
+              "hours_per_year",
+              "value_per_year",
+              "numbers_basis",
+              "$updatedAt"
+            ],
+            "shown": [
+              "$title",
+              "status",
+              "user_story_quality",
+              "quadrant",
+              "impact",
+              "effort",
+              "requester_count",
+              "hours_per_year",
+              "value_per_year",
+              "numbers_basis",
+              "$updatedAt"
+            ]
+          },
+          "sortSettings": {
+            "sortBy": [
+              {
+                "order": "desc",
+                "property": "$updatedAt"
+              }
+            ]
+          }
+        }
+      },
+      "dataset": {
+        "combinator": "and",
+        "rules": []
+      },
+      "displayMode": "single",
+      "entitiesQueryMaxResults": 1000,
+      "entitiesQueryMode": "optimized",
+      "id": "af13110e-4491-4bb7-b7c3-06100795c82e",
+      "type": "table-entities-explorer"
+    }
+  ]
+}

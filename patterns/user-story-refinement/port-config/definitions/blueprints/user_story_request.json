@@ -1,0 +1,128 @@
+{
+  "aggregationProperties": {},
+  "calculationProperties": {
+    "refinement_status": {
+      "calculation": "if ((.relations.user_stories // []) | length) > 0 then \"linked\" else \"waiting\" end",
+      "colorized": true,
+      "colors": {
+        "linked": "green",
+        "waiting": "yellow"
+      },
+      "description": "Waiting until refinement links the request to a user story",
+      "title": "Refinement",
+      "type": "string"
+    }
+  },
+  "description": "A request in the requester's own words. Refinement links it to a user story and never edits it.",
+  "icon": "Message",
+  "identifier": "user_story_request",
+  "mirrorProperties": {},
+  "relations": {
+    "requester": {
+      "description": "Who submitted the request",
+      "many": false,
+      "required": false,
+      "target": "_user",
+      "title": "Requester"
+    },
+    "user_stories": {
+      "description": "Refined stories that answer this request",
+      "many": true,
+      "required": false,
+      "target": "user_story_refined",
+      "title": "Refined User Stories"
+    }
+  },
+  "schema": {
+    "properties": {
+      "desired_outcome": {
+        "description": "What changes for that person once this is done",
+        "format": "markdown",
+        "title": "Desired Outcome",
+        "type": "string"
+      },
+      "frequency": {
+        "description": "How often one person runs into this",
+        "enum": [
+          "Several times a day",
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Quarterly or less"
+        ],
+        "title": "Frequency",
+        "type": "string"
+      },
+      "impact": {
+        "description": "How much the requester thinks this matters",
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "enumColors": {
+          "high": "green",
+          "low": "lightGray",
+          "medium": "yellow"
+        },
+        "title": "Requester's Impact",
+        "type": "string"
+      },
+      "people_affected": {
+        "description": "How many people run into this",
+        "enum": [
+          "1 to 10",
+          "11 to 50",
+          "51 to 200",
+          "201 to 1,000",
+          "Over 1,000"
+        ],
+        "title": "People Affected",
+        "type": "string"
+      },
+      "request": {
+        "description": "What the requester wants to be able to do, in their words",
+        "format": "markdown",
+        "title": "Request",
+        "type": "string"
+      },
+      "role": {
+        "description": "Who runs into this, such as application developers",
+        "title": "Role Affected",
+        "type": "string"
+      },
+      "source_ref": {
+        "description": "Where the request came from, such as a ticket or call notes link",
+        "title": "Source",
+        "type": "string"
+      },
+      "success_signal": {
+        "description": "A sign or number that would show it worked",
+        "title": "How We Would Know It Worked",
+        "type": "string"
+      },
+      "time_each": {
+        "description": "Hands-on time each time it happens",
+        "enum": [
+          "Under 15 minutes",
+          "15 to 60 minutes",
+          "1 to 4 hours",
+          "4 hours to 1 day",
+          "More than 1 day"
+        ],
+        "title": "Hands-on Time Each Time",
+        "type": "string"
+      },
+      "today": {
+        "description": "The steps, tools, and waits involved today",
+        "format": "markdown",
+        "title": "How It Works Today",
+        "type": "string"
+      }
+    },
+    "required": [
+      "request"
+    ]
+  },
+  "title": "User Story Request"
+}

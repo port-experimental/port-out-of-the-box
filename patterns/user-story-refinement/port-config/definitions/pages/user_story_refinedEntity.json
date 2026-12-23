@@ -1,0 +1,341 @@
+{
+  "blueprint": "user_story_refined",
+  "icon": "Bulb",
+  "identifier": "user_story_refinedEntity",
+  "protected": true,
+  "requiredQueryParams": [
+    "identifier",
+    "blueprint"
+  ],
+  "section": "software_catalog",
+  "showInSidebar": false,
+  "title": "User Story Refined",
+  "type": "entity",
+  "visibility": "org",
+  "widgets": [
+    {
+      "activeGroupUrlParam": "activeTab",
+      "displayMode": "tabs",
+      "groups": [
+        {
+          "id": "grp_VClrWTkU1ZBbkKmL",
+          "title": "Refined Story",
+          "widgets": [
+            {
+              "id": "dashboard-widget-refined-story",
+              "layout": [
+                {
+                  "columns": [
+                    {
+                      "id": "refinedStoryTab",
+                      "size": 12
+                    }
+                  ],
+                  "height": 1400
+                }
+              ],
+              "type": "dashboard-widget",
+              "widgets": [
+                {
+                  "blueprintIdentifier": "user_story_refined",
+                  "entityIdentifier": "{{url.identifier}}",
+                  "id": "refinedStoryTab",
+                  "propertyIdentifier": "refined_story",
+                  "source": "property",
+                  "title": "Refined Story",
+                  "type": "markdown"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "grp_Ru8nV2xD1IAXUGbu",
+          "title": "Original Request",
+          "widgets": [
+            {
+              "id": "dashboard-widget-original-request",
+              "layout": [
+                {
+                  "columns": [
+                    {
+                      "id": "originalRequests",
+                      "size": 12
+                    }
+                  ],
+                  "height": 600
+                }
+              ],
+              "type": "dashboard-widget",
+              "widgets": [
+                {
+                  "blueprint": "user_story_request",
+                  "blueprintConfig": {
+                    "user_story_request": {
+                      "propertiesSettings": {
+                        "order": [
+                          "$title",
+                          "request",
+                          "requester",
+                          "today",
+                          "desired_outcome",
+                          "$createdAt"
+                        ],
+                        "shown": [
+                          "$title",
+                          "request",
+                          "requester",
+                          "today",
+                          "desired_outcome",
+                          "$createdAt"
+                        ]
+                      }
+                    }
+                  },
+                  "dataset": {
+                    "combinator": "and",
+                    "rules": [
+                      {
+                        "blueprint": "user_story_refined",
+                        "operator": "relatedTo",
+                        "value": "{{url.identifier}}"
+                      }
+                    ]
+                  },
+                  "description": "The requests this story answers, in the requester's own words.",
+                  "displayMode": "widget",
+                  "emptyStateText": "No linked request. Stories refined before December 10, 2026 may not have one.",
+                  "id": "originalRequests",
+                  "title": "Original Request",
+                  "type": "table-entities-explorer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "grp_kQnsVkjbEWwQjUP0",
+          "title": "Overview",
+          "widgets": [
+            {
+              "id": "AHiwifeQWLCONmeH",
+              "layout": [
+                {
+                  "columns": [
+                    {
+                      "id": "uMCk3aPCQQkQGQTe",
+                      "size": 12
+                    }
+                  ],
+                  "height": 400
+                },
+                {
+                  "columns": [
+                    {
+                      "id": "refinedStory",
+                      "size": 12
+                    }
+                  ],
+                  "height": 810
+                }
+              ],
+              "type": "dashboard-widget",
+              "widgets": [
+                {
+                  "blueprint": "{{blueprint}}",
+                  "entity": "{{url.identifier}}",
+                  "hiddenQuery": [
+                    "$identifier",
+                    "$createdBy",
+                    "$updatedBy",
+                    "$blueprint",
+                    "$datasource",
+                    "$icon",
+                    "$team",
+                    "after",
+                    "baseline",
+                    "before",
+                    "challenges",
+                    "declined_suggestions",
+                    "effort",
+                    "evidence_source",
+                    "frequency",
+                    "hours_per_year",
+                    "impact",
+                    "metric",
+                    "numbers_basis",
+                    "open_questions",
+                    "pain_type",
+                    "people_affected",
+                    "proposed_solution",
+                    "roi_detail",
+                    "role",
+                    "status",
+                    "story_gherkin",
+                    "story_statement",
+                    "target",
+                    "time_each",
+                    "value_per_year",
+                    "wait_time",
+                    "weeks_saved_per_year",
+                    "quadrant",
+                    "requester_count",
+                    "refined_story",
+                    "request_count",
+                    "user_story_quality",
+                    "has_before_after",
+                    "has_priority",
+                    "has_role",
+                    "is_refined",
+                    "has_return",
+                    "has_measure",
+                    "has_statement",
+                    "has_gherkin",
+                    "scorecardsStats"
+                  ],
+                  "id": "uMCk3aPCQQkQGQTe",
+                  "title": "Details",
+                  "type": "entity-info"
+                },
+                {
+                  "blueprintIdentifier": "user_story_refined",
+                  "entityIdentifier": "{{url.identifier}}",
+                  "icon": "Details",
+                  "id": "refinedStory",
+                  "propertyIdentifier": "refined_story",
+                  "source": "property",
+                  "title": "Refined Story",
+                  "type": "markdown"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "grp_HLOIaoMQ2GTxG6l2",
+          "title": "Related Entities",
+          "widgets": [
+            {
+              "displayMode": "switch",
+              "groups": [
+                {
+                  "icon": "Table",
+                  "title": "Table",
+                  "widgets": [
+                    {
+                      "id": "UH8lJtP4TVyEDPgx",
+                      "type": "table-entities-explorer-by-direction"
+                    }
+                  ]
+                },
+                {
+                  "icon": "Relation",
+                  "title": "Graph",
+                  "widgets": [
+                    {
+                      "dataset": {
+                        "combinator": "or",
+                        "rules": [
+                          {
+                            "blueprint": "{{blueprint}}",
+                            "operator": "relatedTo",
+                            "value": "{{url.identifier}}"
+                          },
+                          {
+                            "combinator": "and",
+                            "rules": [
+                              {
+                                "operator": "=",
+                                "property": "$identifier",
+                                "value": "{{url.identifier}}"
+                              },
+                              {
+                                "operator": "=",
+                                "property": "$blueprint",
+                                "value": "{{blueprint}}"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "hiddenBlueprints": [],
+                      "id": "BWyayaF8M6jaEt3B",
+                      "type": "graph-entities-explorer"
+                    }
+                  ]
+                }
+              ],
+              "id": "TTQuJFvxb2uLp3Al",
+              "title": "Related Entities",
+              "type": "grouper"
+            }
+          ]
+        },
+        {
+          "id": "grp_OmUvv7PR9MqzQ7jM",
+          "title": "Runs",
+          "widgets": [
+            {
+              "id": "Gw7zdaAPQMtJmntQ",
+              "query": {
+                "blueprint": "{{blueprint}}",
+                "entity": "{{url.identifier}}"
+              },
+              "title": "Run Log",
+              "type": "runs-table"
+            }
+          ]
+        },
+        {
+          "id": "grp_O28xaJQV7mrv95EE",
+          "title": "Audit Log",
+          "widgets": [
+            {
+              "id": "xJUh06gAH1T6ZY94",
+              "query": {
+                "blueprint": "{{blueprint}}",
+                "entity": "{{url.identifier}}"
+              },
+              "type": "table-audit-log"
+            }
+          ]
+        }
+      ],
+      "groupsOrder": [
+        "Overview",
+        "Related Entities",
+        "Runs",
+        "Scorecards",
+        "Refined Story",
+        "Original Request",
+        "Audit Log",
+        "DYNAMIC_GROUP_KEY_after",
+        "DYNAMIC_GROUP_KEY_before",
+        "DYNAMIC_GROUP_KEY_challenges",
+        "DYNAMIC_GROUP_KEY_declined_suggestions",
+        "DYNAMIC_GROUP_KEY_open_questions",
+        "DYNAMIC_GROUP_KEY_proposed_solution",
+        "DYNAMIC_GROUP_KEY_roi_detail",
+        "DYNAMIC_GROUP_KEY_story_gherkin",
+        "DYNAMIC_GROUP_KEY_story_statement",
+        "DYNAMIC_GROUP_KEY_refined_story"
+      ],
+      "hiddenGroups": [
+        "grp_HLOIaoMQ2GTxG6l2",
+        "grp_OmUvv7PR9MqzQ7jM",
+        "DYNAMIC_GROUP_KEY_after",
+        "DYNAMIC_GROUP_KEY_before",
+        "DYNAMIC_GROUP_KEY_challenges",
+        "DYNAMIC_GROUP_KEY_declined_suggestions",
+        "DYNAMIC_GROUP_KEY_open_questions",
+        "DYNAMIC_GROUP_KEY_proposed_solution",
+        "DYNAMIC_GROUP_KEY_roi_detail",
+        "DYNAMIC_GROUP_KEY_story_gherkin",
+        "DYNAMIC_GROUP_KEY_refined_story",
+        "DYNAMIC_GROUP_KEY_story_statement"
+      ],
+      "id": "ikHjgdo44Wu4uHV7",
+      "type": "grouper"
+    }
+  ]
+}

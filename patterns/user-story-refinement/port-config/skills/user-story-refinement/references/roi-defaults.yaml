@@ -1,0 +1,31 @@
+# ROI default rates: industry averages, used unless org overrides.
+# Override: copy line into templates/roi.yaml with its source.
+# Volumes and times come from the person, never from here.
+# Re-verify sources yearly; update last_verified.
+last_verified: 2026-11-12
+currency: USD
+region: United States
+
+# Loaded cost of one engineering hour: median software developer wage / 2,080 h,
+# then / wage share of employer compensation, to add benefits.
+#   $133,080 / 2,080 h = $63.98/h wages
+#   $63.98 / 0.70 ≈ $91/h
+# Sources: BLS Occupational Employment and Wage Statistics, May 2024
+# (bls.gov/ooh, software developers); BLS Employer Costs for Employee
+# Compensation, June 2026 (wages 70.0% of private industry employer costs; bls.gov/ecec).
+# Wages and benefits only; tooling, facilities, management overhead would raise it.
+# Org uses fully loaded figure → org override.
+engineer_hourly_cost: 91
+
+# Working hours a year; BLS convention behind hourly wage above.
+working_hours_per_year: 2080
+
+# Fully loaded cost to resolve one ticket, by resolving level.
+# Source: MetricNet North American benchmarks via HDI (thinkhdi.com,
+# "Metric of the Month: ROI of Support", 2019, prior-year data). IT support benchmark, not platform-specific.
+# Escalated ticket costs every level it passes: add levels.
+# Platform, DevOps, infrastructure requests usually resolve at specialist.
+ticket_cost:
+  service_desk: 22
+  desktop_support: 69
+  specialist: 104

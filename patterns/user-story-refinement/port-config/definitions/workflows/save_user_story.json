@@ -1,0 +1,594 @@
+{
+  "allowAnyoneToViewRuns": true,
+  "category": "User Stories",
+  "connections": [
+    {
+      "description": null,
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "check_update_mode"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "check_update_mode",
+      "sourceOutletIdentifier": "update_existing",
+      "targetIdentifier": "fetch_existing_story"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "fetch_existing_story",
+      "targetIdentifier": "update_story"
+    },
+    {
+      "description": null,
+      "fallback": true,
+      "sourceIdentifier": "check_update_mode",
+      "targetIdentifier": "create_story"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "update_story",
+      "targetIdentifier": "check_request"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "create_story",
+      "targetIdentifier": "check_request"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "check_request",
+      "sourceOutletIdentifier": "has_request",
+      "targetIdentifier": "fetch_request"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "fetch_request",
+      "targetIdentifier": "link_request"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "link_request",
+      "targetIdentifier": "fetch_story"
+    },
+    {
+      "description": null,
+      "sourceIdentifier": "fetch_story",
+      "targetIdentifier": "add_requester"
+    }
+  ],
+  "description": "Run by the User Story Refiner agent to save a refined story and link the request it answers. Request text is never changed. To ask for a story, use Submit User Story Request.",
+  "icon": "Bulb",
+  "identifier": "save_user_story",
+  "nodes": [
+    {
+      "config": {
+        "contexts": [
+          {
+            "on": "ENTITY",
+            "userInput": "story_identifier"
+          }
+        ],
+        "permissions": {
+          "roles": [
+            "Member",
+            "Admin"
+          ]
+        },
+        "published": true,
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "order": [
+            "story_identifier",
+            "request",
+            "title",
+            "status",
+            "story_statement",
+            "role",
+            "people_affected",
+            "frequency",
+            "time_each",
+            "wait_time",
+            "before",
+            "after",
+            "proposed_solution",
+            "pain_type",
+            "metric",
+            "evidence_source",
+            "baseline",
+            "target",
+            "hours_per_year",
+            "value_per_year",
+            "weeks_saved_per_year",
+            "numbers_basis",
+            "roi_detail",
+            "impact",
+            "effort",
+            "story_gherkin",
+            "open_questions",
+            "challenges",
+            "declined_suggestions",
+            "requesters"
+          ],
+          "properties": {
+            "after": {
+              "description": "What changes for the person",
+              "format": "markdown",
+              "title": "After",
+              "type": "string"
+            },
+            "baseline": {
+              "title": "Baseline",
+              "type": "string"
+            },
+            "before": {
+              "description": "How it works today",
+              "format": "markdown",
+              "title": "Before",
+              "type": "string"
+            },
+            "challenges": {
+              "description": "Send an empty value to clear",
+              "format": "markdown",
+              "title": "Challenges",
+              "type": "string"
+            },
+            "declined_suggestions": {
+              "format": "markdown",
+              "title": "Declined Suggestions",
+              "type": "string"
+            },
+            "effort": {
+              "enum": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ],
+              "title": "Effort",
+              "type": "string"
+            },
+            "evidence_source": {
+              "title": "Evidence Source",
+              "type": "string"
+            },
+            "frequency": {
+              "description": "How often one person runs into this",
+              "enum": [
+                "Several times a day",
+                "Daily",
+                "Weekly",
+                "Monthly",
+                "Quarterly or less"
+              ],
+              "title": "Frequency",
+              "type": "string"
+            },
+            "hours_per_year": {
+              "title": "Hours Saved per Year",
+              "type": "number"
+            },
+            "impact": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "title": "Impact",
+              "type": "string"
+            },
+            "metric": {
+              "title": "Metric",
+              "type": "string"
+            },
+            "numbers_basis": {
+              "enum": [
+                "measured",
+                "estimated",
+                "mixed"
+              ],
+              "title": "Numbers Basis",
+              "type": "string"
+            },
+            "open_questions": {
+              "description": "Send an empty value to clear",
+              "format": "markdown",
+              "title": "Open Questions",
+              "type": "string"
+            },
+            "pain_type": {
+              "items": {
+                "enum": [
+                  "time",
+                  "risk",
+                  "cost",
+                  "compliance",
+                  "security"
+                ],
+                "type": "string"
+              },
+              "title": "Pain Type",
+              "type": "array"
+            },
+            "people_affected": {
+              "enum": [
+                "1 to 10",
+                "11 to 50",
+                "51 to 200",
+                "201 to 1,000",
+                "Over 1,000"
+              ],
+              "title": "People Affected",
+              "type": "string"
+            },
+            "proposed_solution": {
+              "format": "markdown",
+              "title": "Proposed Solution",
+              "type": "string"
+            },
+            "request": {
+              "blueprint": "user_story_request",
+              "description": "A request this story answers. Run once per request.",
+              "format": "entity",
+              "title": "User Story Request",
+              "type": "string"
+            },
+            "requesters": {
+              "description": "Filled from each linked request. Add anyone else behind the story.",
+              "items": {
+                "format": "user",
+                "type": "string"
+              },
+              "title": "Requesters",
+              "type": "array"
+            },
+            "roi_detail": {
+              "format": "markdown",
+              "title": "Return Estimate Detail",
+              "type": "string"
+            },
+            "role": {
+              "description": "The people this story helps",
+              "title": "Role",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "needs-info",
+                "refined",
+                "challenged",
+                "out-of-scope"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "story_gherkin": {
+              "format": "markdown",
+              "title": "Story (Gherkin)",
+              "type": "string"
+            },
+            "story_identifier": {
+              "blueprint": "user_story_refined",
+              "description": "Leave empty to create a story. Pick one to update it; empty fields keep their saved values.",
+              "format": "entity",
+              "title": "Refined User Story",
+              "type": "string"
+            },
+            "story_statement": {
+              "description": "In order to (outcome), as a (role), I want (capability)",
+              "format": "markdown",
+              "title": "Story Statement",
+              "type": "string"
+            },
+            "target": {
+              "title": "Target",
+              "type": "string"
+            },
+            "time_each": {
+              "enum": [
+                "Under 15 minutes",
+                "15 to 60 minutes",
+                "1 to 4 hours",
+                "4 hours to 1 day",
+                "More than 1 day"
+              ],
+              "title": "Hands-on Time Each Time",
+              "type": "string"
+            },
+            "title": {
+              "description": "A short outcome, such as Self-service staging databases",
+              "title": "Title",
+              "type": "string"
+            },
+            "value_per_year": {
+              "title": "Value per Year (USD)",
+              "type": "number"
+            },
+            "wait_time": {
+              "enum": [
+                "Under 1 hour",
+                "Same day",
+                "1 to 3 days",
+                "4 to 10 days",
+                "More than 2 weeks"
+              ],
+              "title": "Wait Time",
+              "type": "string"
+            },
+            "weeks_saved_per_year": {
+              "title": "Waiting Weeks Saved per Year",
+              "type": "number"
+            }
+          },
+          "required": [
+            "title",
+            "status"
+          ]
+        }
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "trigger",
+      "links": [],
+      "testOutputs": null,
+      "title": null,
+      "uid": "wfn_HrkDK5t3iwr5bLLF",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "outlets": [
+          {
+            "expression": "(.outputs.trigger.story_identifier // \"\") != \"\"",
+            "identifier": "update_existing",
+            "title": "Update"
+          }
+        ],
+        "timeoutMinutes": 60,
+        "type": "CONDITION"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "check_update_mode",
+      "links": [],
+      "testOutputs": null,
+      "title": "Update an existing story?",
+      "uid": "wfn_1eQhchs6grSD3MMc",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "agent": false,
+        "method": "GET",
+        "onFailure": "terminate",
+        "onTimeout": "fail",
+        "synchronized": true,
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/blueprints/user_story_refined/entities/{{ .outputs.trigger.story_identifier | @uri }}"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "fetch_existing_story",
+      "links": [],
+      "testOutputs": null,
+      "title": "Read the saved story",
+      "uid": "wfn_8JR6idRvEXV7MEm7",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "blueprintIdentifier": "user_story_refined",
+        "mapping": {
+          "identifier": "{{ (if (.outputs.trigger.story_identifier // \"\") != \"\" then .outputs.trigger.story_identifier else ((.outputs.trigger.title | ascii_downcase | gsub(\"[^a-z0-9]+\"; \"-\") | .[0:40] | sub(\"^-+\"; \"\") | sub(\"-+$\"; \"\")) + \"-\" + (.workflowRun.identifier | split(\"_\")[1] | .[0:6] | ascii_downcase)) end) }}",
+          "properties": {
+            "after": "{{ (.outputs.trigger.after // \"\") | if . == \"\" then null else . end }}",
+            "baseline": "{{ (.outputs.trigger.baseline // \"\") | if . == \"\" then null else . end }}",
+            "before": "{{ (.outputs.trigger.before // \"\") | if . == \"\" then null else . end }}",
+            "challenges": "{{ (.outputs.trigger.challenges // \"\") | if . == \"\" then null else . end }}",
+            "declined_suggestions": "{{ (.outputs.trigger.declined_suggestions // \"\") | if . == \"\" then null else . end }}",
+            "effort": "{{ (.outputs.trigger.effort // \"\") | if . == \"\" then null else . end }}",
+            "evidence_source": "{{ (.outputs.trigger.evidence_source // \"\") | if . == \"\" then null else . end }}",
+            "frequency": "{{ (.outputs.trigger.frequency // \"\") | if . == \"\" then null else . end }}",
+            "hours_per_year": "{{ .outputs.trigger.hours_per_year }}",
+            "impact": "{{ (.outputs.trigger.impact // \"\") | if . == \"\" then null else . end }}",
+            "metric": "{{ (.outputs.trigger.metric // \"\") | if . == \"\" then null else . end }}",
+            "numbers_basis": "{{ (.outputs.trigger.numbers_basis // \"\") | if . == \"\" then null else . end }}",
+            "open_questions": "{{ (.outputs.trigger.open_questions // \"\") | if . == \"\" then null else . end }}",
+            "pain_type": "{{ .outputs.trigger.pain_type // [] }}",
+            "people_affected": "{{ (.outputs.trigger.people_affected // \"\") | if . == \"\" then null else . end }}",
+            "proposed_solution": "{{ (.outputs.trigger.proposed_solution // \"\") | if . == \"\" then null else . end }}",
+            "roi_detail": "{{ (.outputs.trigger.roi_detail // \"\") | if . == \"\" then null else . end }}",
+            "role": "{{ (.outputs.trigger.role // \"\") | if . == \"\" then null else . end }}",
+            "status": "{{ .outputs.trigger.status }}",
+            "story_gherkin": "{{ (.outputs.trigger.story_gherkin // \"\") | if . == \"\" then null else . end }}",
+            "story_statement": "{{ (.outputs.trigger.story_statement // \"\") | if . == \"\" then null else . end }}",
+            "target": "{{ (.outputs.trigger.target // \"\") | if . == \"\" then null else . end }}",
+            "time_each": "{{ (.outputs.trigger.time_each // \"\") | if . == \"\" then null else . end }}",
+            "value_per_year": "{{ .outputs.trigger.value_per_year }}",
+            "wait_time": "{{ (.outputs.trigger.wait_time // \"\") | if . == \"\" then null else . end }}",
+            "weeks_saved_per_year": "{{ .outputs.trigger.weeks_saved_per_year }}"
+          },
+          "relations": {
+            "requesters": "{{ .outputs.trigger.requesters // [] }}"
+          },
+          "title": "{{ .outputs.trigger.title }}"
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60,
+        "type": "UPSERT_ENTITY"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "create_story",
+      "links": [],
+      "testOutputs": null,
+      "title": "Create the story",
+      "uid": "wfn_gJuuosng3099WCWH",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "blueprintIdentifier": "user_story_refined",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.story_identifier }}",
+          "properties": {
+            "after": "{{ if (.outputs.trigger.after // \"\") != \"\" then .outputs.trigger.after else .outputs.fetch_existing_story.response.data.entity.properties.after end }}",
+            "baseline": "{{ if (.outputs.trigger.baseline // \"\") != \"\" then .outputs.trigger.baseline else .outputs.fetch_existing_story.response.data.entity.properties.baseline end }}",
+            "before": "{{ if (.outputs.trigger.before // \"\") != \"\" then .outputs.trigger.before else .outputs.fetch_existing_story.response.data.entity.properties.before end }}",
+            "challenges": "{{ if .outputs.trigger.challenges != null then (.outputs.trigger.challenges | if . == \"\" then null else . end) else .outputs.fetch_existing_story.response.data.entity.properties.challenges end }}",
+            "declined_suggestions": "{{ if .outputs.trigger.declined_suggestions != null then (.outputs.trigger.declined_suggestions | if . == \"\" then null else . end) else .outputs.fetch_existing_story.response.data.entity.properties.declined_suggestions end }}",
+            "effort": "{{ if (.outputs.trigger.effort // \"\") != \"\" then .outputs.trigger.effort else .outputs.fetch_existing_story.response.data.entity.properties.effort end }}",
+            "evidence_source": "{{ if (.outputs.trigger.evidence_source // \"\") != \"\" then .outputs.trigger.evidence_source else .outputs.fetch_existing_story.response.data.entity.properties.evidence_source end }}",
+            "frequency": "{{ if (.outputs.trigger.frequency // \"\") != \"\" then .outputs.trigger.frequency else .outputs.fetch_existing_story.response.data.entity.properties.frequency end }}",
+            "hours_per_year": "{{ if .outputs.trigger.hours_per_year != null then .outputs.trigger.hours_per_year else .outputs.fetch_existing_story.response.data.entity.properties.hours_per_year end }}",
+            "impact": "{{ if (.outputs.trigger.impact // \"\") != \"\" then .outputs.trigger.impact else .outputs.fetch_existing_story.response.data.entity.properties.impact end }}",
+            "metric": "{{ if (.outputs.trigger.metric // \"\") != \"\" then .outputs.trigger.metric else .outputs.fetch_existing_story.response.data.entity.properties.metric end }}",
+            "numbers_basis": "{{ if (.outputs.trigger.numbers_basis // \"\") != \"\" then .outputs.trigger.numbers_basis else .outputs.fetch_existing_story.response.data.entity.properties.numbers_basis end }}",
+            "open_questions": "{{ if .outputs.trigger.open_questions != null then (.outputs.trigger.open_questions | if . == \"\" then null else . end) else .outputs.fetch_existing_story.response.data.entity.properties.open_questions end }}",
+            "pain_type": "{{ if ((.outputs.trigger.pain_type // []) | length) > 0 then .outputs.trigger.pain_type else .outputs.fetch_existing_story.response.data.entity.properties.pain_type end }}",
+            "people_affected": "{{ if (.outputs.trigger.people_affected // \"\") != \"\" then .outputs.trigger.people_affected else .outputs.fetch_existing_story.response.data.entity.properties.people_affected end }}",
+            "proposed_solution": "{{ if (.outputs.trigger.proposed_solution // \"\") != \"\" then .outputs.trigger.proposed_solution else .outputs.fetch_existing_story.response.data.entity.properties.proposed_solution end }}",
+            "roi_detail": "{{ if (.outputs.trigger.roi_detail // \"\") != \"\" then .outputs.trigger.roi_detail else .outputs.fetch_existing_story.response.data.entity.properties.roi_detail end }}",
+            "role": "{{ if (.outputs.trigger.role // \"\") != \"\" then .outputs.trigger.role else .outputs.fetch_existing_story.response.data.entity.properties.role end }}",
+            "status": "{{ .outputs.trigger.status }}",
+            "story_gherkin": "{{ if (.outputs.trigger.story_gherkin // \"\") != \"\" then .outputs.trigger.story_gherkin else .outputs.fetch_existing_story.response.data.entity.properties.story_gherkin end }}",
+            "story_statement": "{{ if (.outputs.trigger.story_statement // \"\") != \"\" then .outputs.trigger.story_statement else .outputs.fetch_existing_story.response.data.entity.properties.story_statement end }}",
+            "target": "{{ if (.outputs.trigger.target // \"\") != \"\" then .outputs.trigger.target else .outputs.fetch_existing_story.response.data.entity.properties.target end }}",
+            "time_each": "{{ if (.outputs.trigger.time_each // \"\") != \"\" then .outputs.trigger.time_each else .outputs.fetch_existing_story.response.data.entity.properties.time_each end }}",
+            "value_per_year": "{{ if .outputs.trigger.value_per_year != null then .outputs.trigger.value_per_year else .outputs.fetch_existing_story.response.data.entity.properties.value_per_year end }}",
+            "wait_time": "{{ if (.outputs.trigger.wait_time // \"\") != \"\" then .outputs.trigger.wait_time else .outputs.fetch_existing_story.response.data.entity.properties.wait_time end }}",
+            "weeks_saved_per_year": "{{ if .outputs.trigger.weeks_saved_per_year != null then .outputs.trigger.weeks_saved_per_year else .outputs.fetch_existing_story.response.data.entity.properties.weeks_saved_per_year end }}"
+          },
+          "relations": {
+            "requesters": "{{ if ((.outputs.trigger.requesters // []) | length) > 0 then .outputs.trigger.requesters else (.outputs.fetch_existing_story.response.data.entity.relations.requesters // []) end }}"
+          },
+          "title": "{{ if (.outputs.trigger.title // \"\") != \"\" then .outputs.trigger.title else .outputs.fetch_existing_story.response.data.entity.title end }}"
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60,
+        "type": "UPSERT_ENTITY"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "update_story",
+      "links": [],
+      "testOutputs": null,
+      "title": "Update the story",
+      "uid": "wfn_MfvMRXCzAKw8mP40",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "outlets": [
+          {
+            "expression": "(.outputs.trigger.request // \"\") != \"\"",
+            "identifier": "has_request",
+            "title": "Link"
+          }
+        ],
+        "timeoutMinutes": 60,
+        "type": "CONDITION"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "check_request",
+      "links": [],
+      "testOutputs": null,
+      "title": "Link a request?",
+      "uid": "wfn_oQKe9ea9Hkltz5OL",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "agent": false,
+        "method": "GET",
+        "onFailure": "terminate",
+        "onTimeout": "fail",
+        "synchronized": true,
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/blueprints/user_story_request/entities/{{ .outputs.trigger.request | @uri }}"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "fetch_request",
+      "links": [],
+      "testOutputs": null,
+      "title": "Read the request",
+      "uid": "wfn_RGHLj97lL8mc1EXs",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "blueprintIdentifier": "user_story_request",
+        "mapping": {
+          "identifier": "{{ .outputs.trigger.request }}",
+          "relations": {
+            "user_stories": "{{ ((.outputs.fetch_request.response.data.entity.relations.user_stories // []) + [(if (.outputs.trigger.story_identifier // \"\") != \"\" then .outputs.trigger.story_identifier else ((.outputs.trigger.title | ascii_downcase | gsub(\"[^a-z0-9]+\"; \"-\") | .[0:40] | sub(\"^-+\"; \"\") | sub(\"-+$\"; \"\")) + \"-\" + (.workflowRun.identifier | split(\"_\")[1] | .[0:6] | ascii_downcase)) end)]) | unique }}"
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60,
+        "type": "UPSERT_ENTITY"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "link_request",
+      "links": [],
+      "testOutputs": null,
+      "title": "Link the request to the story",
+      "uid": "wfn_WShs2hOLuXErQJ1y",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "agent": false,
+        "method": "GET",
+        "onFailure": "terminate",
+        "onTimeout": "fail",
+        "synchronized": true,
+        "type": "WEBHOOK",
+        "url": "{{ .port.apiUrl }}/v1/blueprints/user_story_refined/entities/{{ (if (.outputs.trigger.story_identifier // \"\") != \"\" then .outputs.trigger.story_identifier else ((.outputs.trigger.title | ascii_downcase | gsub(\"[^a-z0-9]+\"; \"-\") | .[0:40] | sub(\"^-+\"; \"\") | sub(\"-+$\"; \"\")) + \"-\" + (.workflowRun.identifier | split(\"_\")[1] | .[0:6] | ascii_downcase)) end) | @uri }}"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "fetch_story",
+      "links": [],
+      "testOutputs": null,
+      "title": "Read the story requesters",
+      "uid": "wfn_k5baMNQYlAuoLd63",
+      "variables": {},
+      "verbose": false
+    },
+    {
+      "config": {
+        "blueprintIdentifier": "user_story_refined",
+        "mapping": {
+          "identifier": "{{ (if (.outputs.trigger.story_identifier // \"\") != \"\" then .outputs.trigger.story_identifier else ((.outputs.trigger.title | ascii_downcase | gsub(\"[^a-z0-9]+\"; \"-\") | .[0:40] | sub(\"^-+\"; \"\") | sub(\"-+$\"; \"\")) + \"-\" + (.workflowRun.identifier | split(\"_\")[1] | .[0:6] | ascii_downcase)) end) }}",
+          "relations": {
+            "requesters": "{{ ((.outputs.fetch_story.response.data.entity.relations.requesters // []) + [.outputs.fetch_request.response.data.entity.relations.requester]) | map(select(. != null and . != \"\")) | unique }}"
+          }
+        },
+        "onFailure": "terminate",
+        "timeoutMinutes": 60,
+        "type": "UPSERT_ENTITY"
+      },
+      "description": null,
+      "icon": null,
+      "identifier": "add_requester",
+      "links": [],
+      "testOutputs": null,
+      "title": "Add the request requester to the story",
+      "uid": "wfn_fEd0X36nyKZuxlr0",
+      "variables": {},
+      "verbose": false
+    }
+  ],
+  "title": "Save Refined User Story"
+}
